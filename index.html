@@ -5,18 +5,19 @@
 <style>
 :root { --ink:#2b2118; --paper:#f2e8d0; --red:#8c2f1e; --muted:#6b5a45; }
 * { box-sizing: border-box; }
-body { margin:0; background:var(--paper); color:var(--ink);
+body { margin:0; overflow-x:hidden; background:var(--paper); color:var(--ink);
   font-family: "EB Garamond", Garamond, Georgia, serif; font-size:19px; line-height:1.5; }
 main { max-width: 720px; margin: 0 auto; padding: 72px 24px 96px; }
 header { text-align:center; margin-bottom:40px; }
 
-/* two fencers who stand where they are and answer each other's guards */
-.duel { position:relative; width:100%; aspect-ratio: 2380 / 1410; }
+/* two fencers who stand where they are and answer each other's guards. Each picture has room behind the man
+   for a sword that points back (in the game below), and that room hangs out past the sides */
+.duel { position:relative; width:100%; aspect-ratio: 2380 / 1440; }
 .duel img { position:absolute; bottom:0; height:100%; width:auto; opacity:0;
   transition: opacity .35s ease-in-out, translate .25s ease-out; user-select:none; pointer-events:none; }
 .duel img.on { opacity:1; }
-.duel .left { left:0; }
-.duel .right { right:0; transform:scaleX(-1); }
+.duel .left { left:-15.13%; }
+.duel .right { right:-15.13%; transform:scaleX(-1); }
 .duel button { position:absolute; top:0; bottom:0; width:50%; margin:0; padding:0; border:0;
   background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .duel button.left { left:0; }
@@ -25,8 +26,8 @@ header { text-align:center; margin-bottom:40px; }
 .duel.playing button { touch-action:none; }    /* a finger on the picture moves the swordsman, not the page */
 .duel button:focus-visible { outline:1px dashed var(--muted); outline-offset:-4px; }
 /* where a sword has touched a swordsman: red under his ink, as if printed first. It stays a few seconds */
-.duel .wounds { position:absolute; bottom:0; height:100%; aspect-ratio: 787 / 776; pointer-events:none; }
-.wounds i { position:absolute; width:5.6%; aspect-ratio:1; margin:-2.8% 0 0 -2.8%; background:var(--red); opacity:.85;
+.duel .wounds { position:absolute; bottom:0; height:100%; aspect-ratio: 1790 / 1440; pointer-events:none; }
+.wounds i { position:absolute; width:4.5%; aspect-ratio:1; margin:-2.25% 0 0 -2.25%; background:var(--red); opacity:.85;
   border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; filter:url(#blot); animation: blot .2s ease-out;
   transition: opacity 1.4s ease-in; }
 .wounds i::after { content:""; position:absolute; left:92%; top:66%; width:30%; height:30%; border-radius:50%; background:inherit; }
@@ -35,6 +36,7 @@ header { text-align:center; margin-bottom:40px; }
 .guards { display:flex; justify-content:space-between; gap:1em; margin:.5em 0 0;
   font-style:italic; font-size:.8em; color:var(--muted); }
 .guards span { transition: opacity .3s ease-in-out; }
+.guards .right { text-align:right; }
 .guards span.off { opacity:0; }
 .guards span.mine { color:var(--red); }      /* the swordsman a visitor has taken over */
 /* each man's six hit points, shown while somebody plays: a red blot each, an empty ring once it is lost */
@@ -77,7 +79,8 @@ a.entry.second { display:grid; grid-template-columns: 40% 1fr; gap:24px; align-i
 @media (max-width: 480px) { a.entry.second { grid-template-columns:1fr; gap:0; } .entry.second .name { margin-top:.5em; } }
 footer a { color:inherit; }
 footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center; }
-@media (max-width: 480px) { main { padding:44px 18px 64px; } header { margin-bottom:28px; } .shelf-block { margin-top:60px; }
+@media (max-width: 480px) { .guards { min-height:3em; }    /* room for a long name on two lines */
+  main { padding:44px 18px 64px; } header { margin-bottom:28px; } .shelf-block { margin-top:60px; }
   .shelf { margin-bottom:22px; } a.entry { padding:14px; } footer { margin-top:64px; } }
 </style></head>
 <body>
@@ -96,22 +99,22 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 </header>
 <div class="duel">
 <div class="wounds left"></div><div class="wounds right"></div>
-<img class="left on" src="guard-pdfa.png" alt="" width="787" height="776" data-guard="pdfa">
-<img class="left" src="guard-pdfst.png" alt="" width="787" height="776" data-guard="pdfst">
-<img class="left" src="guard-pdfl.png" alt="" width="787" height="776" data-guard="pdfl">
-<img class="left" src="guard-cla.png" alt="" width="787" height="776" data-guard="cla">
-<img class="left" src="guard-croce.png" alt="" width="787" height="776" data-guard="croce">
-<img class="left" src="guard-faccia.png" alt="" width="787" height="776" data-guard="faccia">
-<img class="left" src="guard-testa.png" alt="" width="787" height="776" data-guard="testa">
-<img class="left" src="guard-intrare.png" alt="" width="787" height="776" data-guard="intrare">
-<img class="right on" src="guard-pdfa.png" alt="" width="787" height="776" data-guard="pdfa">
-<img class="right" src="guard-pdfst.png" alt="" width="787" height="776" data-guard="pdfst">
-<img class="right" src="guard-pdfl.png" alt="" width="787" height="776" data-guard="pdfl">
-<img class="right" src="guard-cla.png" alt="" width="787" height="776" data-guard="cla">
-<img class="right" src="guard-croce.png" alt="" width="787" height="776" data-guard="croce">
-<img class="right" src="guard-faccia.png" alt="" width="787" height="776" data-guard="faccia">
-<img class="right" src="guard-testa.png" alt="" width="787" height="776" data-guard="testa">
-<img class="right" src="guard-intrare.png" alt="" width="787" height="776" data-guard="intrare">
+<img class="left on" src="guard-pdfa.png" alt="" width="985" height="792" data-guard="pdfa">
+<img class="left" src="guard-pdfst.png" alt="" width="985" height="792" data-guard="pdfst">
+<img class="left" src="guard-pdfl.png" alt="" width="985" height="792" data-guard="pdfl">
+<img class="left" src="guard-cla.png" alt="" width="985" height="792" data-guard="cla">
+<img class="left" src="guard-croce.png" alt="" width="985" height="792" data-guard="croce">
+<img class="left" src="guard-faccia.png" alt="" width="985" height="792" data-guard="faccia">
+<img class="left" src="guard-testa.png" alt="" width="985" height="792" data-guard="testa">
+<img class="left" src="guard-intrare.png" alt="" width="985" height="792" data-guard="intrare">
+<img class="right on" src="guard-pdfa.png" alt="" width="985" height="792" data-guard="pdfa">
+<img class="right" src="guard-pdfst.png" alt="" width="985" height="792" data-guard="pdfst">
+<img class="right" src="guard-pdfl.png" alt="" width="985" height="792" data-guard="pdfl">
+<img class="right" src="guard-cla.png" alt="" width="985" height="792" data-guard="cla">
+<img class="right" src="guard-croce.png" alt="" width="985" height="792" data-guard="croce">
+<img class="right" src="guard-faccia.png" alt="" width="985" height="792" data-guard="faccia">
+<img class="right" src="guard-testa.png" alt="" width="985" height="792" data-guard="testa">
+<img class="right" src="guard-intrare.png" alt="" width="985" height="792" data-guard="intrare">
 <button class="left" type="button" aria-label="The left-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 <button class="right" type="button" aria-label="The right-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 </div>
@@ -140,7 +143,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 </main>
 <script>
 (function () {
-  var NAMES = {pdfa: "porta di ferro alta", pdfst: "porta di ferro stretta", pdfl: "porta di ferro larga", cla: "coda longa e alta", croce: "guardia di croce", faccia: "guardia di faccia", testa: "guardia di testa", intrare: "guardia d'intrare"};
+  var NAMES = {pdfa: "porta di ferro alta", pdfst: "porta di ferro stretta", pdfl: "porta di ferro larga", cla: "coda longa e alta", croce: "guardia di croce", faccia: "guardia di faccia", testa: "guardia di testa", intrare: "guardia d'intrare",
+    // the rest of Marozzo's plates for this sword: only a visitor who has taken a swordsman over goes into these
+    megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate"};
   // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
   // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
   var RULES = {
@@ -167,6 +172,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
                  pdfl: ['testa'], croce: ['pdfa'], faccia: ['testa'], intrare: ['faccia'] };
   var REST = { pdfa: 'testa', testa: 'pdfl', pdfl: 'pdfa', cla: 'pdfst', pdfst: 'pdfa', croce: 'pdfa',
                faccia: 'cla', intrare: 'pdfl' };
+  // The drills say nothing of the other plates, so each is answered as the guard above that it is most like.
+  var LIKE = { megiaspada: 'cla', cpdf: 'pdfst', cpdfl: 'pdfl', cpdfa: 'pdfa', cls: 'cla', cld: 'testa', cll: 'pdfa',
+               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa' };
 
   // The little game. A press on a swordsman takes him over. The arrow keys (or W A S D, or a finger
   // dragged across the picture) then take his guard up and down and walk him left and right. Up
@@ -182,13 +190,14 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
   // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
-  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare'];
-  var BLADES = {pdfa: [405, 368, 675, 244], pdfst: [404, 454, 699, 483], pdfl: [394, 475, 638, 645], cla: [386, 332, 681, 303], croce: [413, 281, 710, 303], faccia: [485, 293, 776, 349], testa: [360, 234, 167, 8], intrare: [422, 247, 702, 347]};
-  var POINT = ['pdfl', 'pdfst', 'pdfa', 'cla', 'faccia', 'croce', 'intrare'];
-  var AWAY = ['testa'];
-  var PIC = [787, 776], COLS = 99, CELL = 8;
-  var SPAN = PIC[1] * 2380 / 1410;                  // the two men's outer edges apart, in the picture's pixels
-  var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of SPAN); steps back from his mark; steps in between the two
+  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate'];
+  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [500, 406, 236, 551]};
+  var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
+  var AWAY = ['cld', 'cll', 'inastate', 'testa'];
+  var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
+  var WIDE = PIC[1] * 2380 / 1440;                  // how wide the two stand together, in the picture's pixels
+  var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
+  var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
   var points = document.querySelector('.points');
   var duel = document.querySelector('.duel');
@@ -208,7 +217,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // when I am pressed twice running, the guard I have just left (so that pressing does not flip
   // between two guards).
   function next(mine, his, avoid) {
-    var lists = [RULES[mine + '|' + his] || [], BY_MINE[mine] || [], BY_HIS[his], [REST[mine]], Object.keys(NAMES)];
+    var m = LIKE[mine] || mine, h = LIKE[his] || his;
+    var lists = [RULES[m + '|' + h] || [], BY_MINE[m] || [], BY_HIS[h], [REST[m]], Object.keys(REST)];
     for (var k = 0; k < lists.length; k++) {
       var options = lists[k].filter(function (g) { return g !== mine && g !== avoid; });
       if (options.length) return options[Math.floor(Math.random() * options.length)];
@@ -323,7 +333,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // point x across in one is gap - x across in the other.
   function touch(i) {
     var b = BLADES[sides[i].at], his = BLADES[sides[1 - i].at];
-    var gap = SPAN * (1 - STEP * (sides[0].steps + sides[1].steps));
+    var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps);
     var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
     var ex = his[2] - his[0], ey = his[3] - his[1], det = dx * ey - dy * ex;  // his blade: his cross + u e
     var parried = 2;
