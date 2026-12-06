@@ -11,7 +11,7 @@ main { max-width: 720px; margin: 0 auto; padding: 72px 24px 96px; }
 header { text-align:center; margin-bottom:40px; }
 
 /* two fencers who stand where they are and answer each other's guards */
-.duel { position:relative; width:100%; aspect-ratio: 2380 / 1380; }
+.duel { position:relative; width:100%; aspect-ratio: 2380 / 1410; }
 .duel img { position:absolute; bottom:0; height:100%; width:auto; opacity:0;
   transition: opacity .35s ease-in-out, translate .25s ease-out; user-select:none; pointer-events:none; }
 .duel img.on { opacity:1; }
@@ -21,9 +21,11 @@ header { text-align:center; margin-bottom:40px; }
   background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .duel button.left { left:0; }
 .duel button.right { right:0; transform:none; }
+.duel button { touch-action:manipulation; }
+.duel.playing button { touch-action:none; }    /* a finger on the picture moves the swordsman, not the page */
 .duel button:focus-visible { outline:1px dashed var(--muted); outline-offset:-4px; }
 /* where a sword has touched a swordsman: red under his ink, as if printed first. It stays a few seconds */
-.duel .wounds { position:absolute; bottom:0; height:100%; aspect-ratio: 792 / 759; pointer-events:none; }
+.duel .wounds { position:absolute; bottom:0; height:100%; aspect-ratio: 787 / 776; pointer-events:none; }
 .wounds i { position:absolute; width:5.6%; aspect-ratio:1; margin:-2.8% 0 0 -2.8%; background:var(--red); opacity:.85;
   border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; filter:url(#blot); animation: blot .2s ease-out;
   transition: opacity 1.4s ease-in; }
@@ -85,22 +87,22 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 </header>
 <div class="duel">
 <div class="wounds left"></div><div class="wounds right"></div>
-<img class="left on" src="guard-pdfa.png" alt="" width="792" height="759" data-guard="pdfa">
-<img class="left" src="guard-pdfst.png" alt="" width="792" height="759" data-guard="pdfst">
-<img class="left" src="guard-pdfl.png" alt="" width="792" height="759" data-guard="pdfl">
-<img class="left" src="guard-cla.png" alt="" width="792" height="759" data-guard="cla">
-<img class="left" src="guard-croce.png" alt="" width="792" height="759" data-guard="croce">
-<img class="left" src="guard-faccia.png" alt="" width="792" height="759" data-guard="faccia">
-<img class="left" src="guard-testa.png" alt="" width="792" height="759" data-guard="testa">
-<img class="left" src="guard-intrare.png" alt="" width="792" height="759" data-guard="intrare">
-<img class="right on" src="guard-pdfa.png" alt="" width="792" height="759" data-guard="pdfa">
-<img class="right" src="guard-pdfst.png" alt="" width="792" height="759" data-guard="pdfst">
-<img class="right" src="guard-pdfl.png" alt="" width="792" height="759" data-guard="pdfl">
-<img class="right" src="guard-cla.png" alt="" width="792" height="759" data-guard="cla">
-<img class="right" src="guard-croce.png" alt="" width="792" height="759" data-guard="croce">
-<img class="right" src="guard-faccia.png" alt="" width="792" height="759" data-guard="faccia">
-<img class="right" src="guard-testa.png" alt="" width="792" height="759" data-guard="testa">
-<img class="right" src="guard-intrare.png" alt="" width="792" height="759" data-guard="intrare">
+<img class="left on" src="guard-pdfa.png" alt="" width="787" height="776" data-guard="pdfa">
+<img class="left" src="guard-pdfst.png" alt="" width="787" height="776" data-guard="pdfst">
+<img class="left" src="guard-pdfl.png" alt="" width="787" height="776" data-guard="pdfl">
+<img class="left" src="guard-cla.png" alt="" width="787" height="776" data-guard="cla">
+<img class="left" src="guard-croce.png" alt="" width="787" height="776" data-guard="croce">
+<img class="left" src="guard-faccia.png" alt="" width="787" height="776" data-guard="faccia">
+<img class="left" src="guard-testa.png" alt="" width="787" height="776" data-guard="testa">
+<img class="left" src="guard-intrare.png" alt="" width="787" height="776" data-guard="intrare">
+<img class="right on" src="guard-pdfa.png" alt="" width="787" height="776" data-guard="pdfa">
+<img class="right" src="guard-pdfst.png" alt="" width="787" height="776" data-guard="pdfst">
+<img class="right" src="guard-pdfl.png" alt="" width="787" height="776" data-guard="pdfl">
+<img class="right" src="guard-cla.png" alt="" width="787" height="776" data-guard="cla">
+<img class="right" src="guard-croce.png" alt="" width="787" height="776" data-guard="croce">
+<img class="right" src="guard-faccia.png" alt="" width="787" height="776" data-guard="faccia">
+<img class="right" src="guard-testa.png" alt="" width="787" height="776" data-guard="testa">
+<img class="right" src="guard-intrare.png" alt="" width="787" height="776" data-guard="intrare">
 <button class="left" type="button" aria-label="The left-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 <button class="right" type="button" aria-label="The right-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 </div>
@@ -156,19 +158,22 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var REST = { pdfa: 'testa', testa: 'pdfl', pdfl: 'pdfa', cla: 'pdfst', pdfst: 'pdfa', croce: 'pdfa',
                faccia: 'cla', intrare: 'pdfl' };
 
-  // The little game. A press on a swordsman takes him over: the arrow keys (or W A S D) then lift
-  // and lower his guard along LADDER and walk him a step left or right, and the space bar brings
-  // him back to HOME. The other man comes in and goes out as he pleases. A sword that touches the
-  // other man leaves a red blot on him, and that goes both ways, unless the other's blade lies
-  // across it on the way: so the guard matters. Made by tools/home_hits.py in the
-  // hema repo: BLADES, each sword from its cross to its point in the guard pictures' pixels, and
-  // hits.png, where each man's body is (a guard to every COLS columns, in LADDER's order, CELL
-  // pixels of the picture to each of its pixels).
-  var LADDER = ['pdfl', 'pdfst', 'pdfa', 'cla', 'croce', 'faccia', 'intrare', 'testa'];   // lowest sword to highest
-  var BLADES = {pdfl: [398, 445, 640, 614], pdfst: [396, 436, 691, 464], pdfa: [399, 349, 669, 225], cla: [383, 310, 676, 281], croce: [425, 233, 722, 254], faccia: [490, 260, 783, 316], intrare: [433, 199, 712, 298], testa: [349, 239, 150, 7]};
-  var HOME = 'pdfa';                               // the guard both start in
-  var COLS = 99, CELL = 8;
-  var PIC = [792, 759], SPAN = 759 * 2380 / 1380;   // a guard picture, and the two men's outer edges apart, in its pixels
+  // The little game. A press on a swordsman takes him over. The arrow keys (or W A S D, or a finger
+  // dragged across the picture) then take his guard up and down and walk him left and right. Up
+  // and down go round one set of guards, from the lowest hands to the highest and round again:
+  // POINT, the guards whose point threatens the other man, or AWAY, those whose point is turned
+  // away. The space bar (or a second tap on him) changes sets. The other man comes in and goes
+  // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
+  // both ways, unless the other's blade lies across it on the way: so the guard matters.
+  // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
+  // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
+  // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
+  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare'];
+  var BLADES = {pdfa: [405, 368, 675, 244], pdfst: [404, 454, 699, 483], pdfl: [394, 475, 638, 645], cla: [386, 332, 681, 303], croce: [413, 281, 710, 303], faccia: [485, 293, 776, 349], testa: [360, 234, 167, 8], intrare: [422, 247, 702, 347]};
+  var POINT = ['pdfl', 'pdfst', 'pdfa', 'cla', 'faccia', 'croce', 'intrare'];
+  var AWAY = ['testa'];
+  var PIC = [787, 776], COLS = 99, CELL = 8;
+  var SPAN = PIC[1] * 2380 / 1410;                  // the two men's outer edges apart, in the picture's pixels
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of SPAN); steps back from his mark; steps in between the two
   var duel = document.querySelector('.duel');
 
@@ -209,17 +214,15 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   }
   function label(i) {
     var s = sides[i];
-    s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (!keys ? 'Press for his next guard.' :
-      held === i ? 'He is yours: the arrow keys or W, A, S, D move him, the space bar brings him back to ' + NAMES[HOME] +
-                   '. Escape lets him go.' :
-      'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
+    s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (held === i ?
+      'He is yours: up and down change his guard, left and right walk him, the space bar turns his point away or back. ' +
+      'Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
   // held: the swordsman the visitor has taken over. He moves only as he is told, and the other goes on
   // answering his guards and walks in and out (prowl). Let go, they walk back to their marks.
   var turn = 0, timer = null, last = null, held = null;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches;   // no keyboard to play with on a phone
   function wait(ms) {
     clearTimeout(timer);
     if (!still) timer = setTimeout(function () {
@@ -236,14 +239,24 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     var was = held;
     held = i;
     clearTimeout(walker);
+    duel.classList.toggle('playing', i !== null);
     if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
     if (i !== null) {
       sides[i].name.classList.add('mine'); label(i);
-      if (!sheet.src) sheet.src = 'hits.png';
+      if (!sheet.src) { sheet.src = 'hits.png'; sides.forEach(rest); }
       goal = sides[1 - i].steps;
       if (!still) walker = setTimeout(prowl, 1200);
     } else if (was !== null) place(1 - was, 0);
     wait(1700);
+  }
+  // The guards the two do not go through by themselves get their pictures once somebody plays.
+  function rest(s) {
+    ORDER.forEach(function (key) {
+      if (s.imgs[key]) return;
+      var img = s.imgs[key] = new Image(PIC[0], PIC[1]);
+      img.className = s.side; img.alt = ''; img.src = 'guard-' + key + '.png';
+      duel.insertBefore(img, s.button);
+    });
   }
   // The other man picks a spot, anywhere from behind his mark to as near as the two may come, walks
   // there a step at a time, stands a moment and picks another.
@@ -273,7 +286,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   function body(guard, x, y) {
     var col = Math.floor(x / CELL), row = Math.floor(y / CELL);
     return !!bodies && col >= 0 && col < COLS && row >= 0 && row < bodies.height &&
-      bodies.data[4 * (row * bodies.width + LADDER.indexOf(guard) * COLS + col) + 3] > 127;
+      bodies.data[4 * (row * bodies.width + ORDER.indexOf(guard) * COLS + col) + 3] > 127;
   }
   // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture;
   // nothing if the other's blade lies across it before that. The two pictures face each other, so a
@@ -312,11 +325,29 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     setTimeout(function () { mark.remove(); }, 6500);
   }
 
+  // What the visitor's swordsman can be told to do.
+  function rung(up) {                    // the next guard up (1) or down (-1) in his set, and round again
+    var s = sides[held], set = POINT.indexOf(s.at) < 0 ? AWAY : POINT;
+    var guard = set[(set.indexOf(s.at) + up + set.length) % set.length];
+    if (guard !== s.at) { show(held, guard); wait(1100); }
+  }
+  function flip() {                      // the guard of the other set with the hands nearest where they are
+    var s = sides[held], set = POINT.indexOf(s.at) < 0 ? POINT : AWAY, y = BLADES[s.at][1];
+    show(held, set.reduce(function (a, b) { return Math.abs(BLADES[b][1] - y) < Math.abs(BLADES[a][1] - y) ? b : a; }));
+    wait(1100);
+  }
+  function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
+    var to = sides[held].steps + (held === 0 ? right : -right);    // counted toward the other man
+    if (to >= -BACK && to + sides[1 - held].steps <= REACH) place(held, to);
+  }
+
+  var finger = null, touched = 0;        // a finger down on the picture, and when one last came off it
   sides.forEach(function (s, i) {
     label(i);
-    s.button.addEventListener('click', function (e) {
-      if (!keys) { move(i); turn = 1 - i; wait(1100); return; }
-      hold(held === i ? null : i);
+    s.button.addEventListener('click', function () {
+      if (finger && finger.moved) return;
+      if (held === i && Date.now() - touched < 800) flip();    // a second tap on him: no space bar on a phone
+      else hold(held === i ? null : i);
       s.button.blur();                    // leave the space bar free: on a button it would be a press
     });
   });
@@ -328,16 +359,30 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   document.addEventListener('keydown', function (e) {
     if (held === null || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Escape') { hold(null); return; }
-    var key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key], s = sides[held];
+    var key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!key && e.key !== ' ') return;
     e.preventDefault();
-    if (!key || key[0]) {
-      var guard = key ? LADDER[LADDER.indexOf(s.at) + key[0]] : HOME;
-      if (guard && guard !== s.at) { show(held, guard); wait(1100); }
-    } else {
-      var to = s.steps + (held === 0 ? key[1] : -key[1]);    // counted toward the other man
-      if (to >= -BACK && to + sides[1 - held].steps <= REACH) place(held, to);
+    if (!key) flip(); else if (key[0]) rung(key[0]); else walk(key[1]);
+  });
+  // A finger dragged across the picture: every so far sideways is a step, every so far up or down a guard.
+  duel.addEventListener('touchstart', function (e) {
+    finger = held === null || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  duel.addEventListener('touchmove', function (e) {
+    if (!finger || held === null) return;
+    e.preventDefault();
+    var x = e.touches[0].clientX, y = e.touches[0].clientY, dx = x - finger.x, dy = y - finger.y;
+    if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy)) {
+      walk(dx > 0 ? 1 : -1);
+      finger = { x: finger.x + (dx > 0 ? 24 : -24), y: y, moved: true };
+    } else if (Math.abs(dy) >= 34 && Math.abs(dy) >= Math.abs(dx)) {
+      rung(dy < 0 ? 1 : -1);
+      finger = { x: x, y: y, moved: true };
     }
+  }, { passive: false });
+  duel.addEventListener('touchend', function () {
+    touched = Date.now();
+    setTimeout(function () { finger = null; }, 0);     // after the press that may follow
   });
   wait(1700);
 })();
