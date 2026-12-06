@@ -7,18 +7,23 @@
 * { box-sizing: border-box; }
 body { margin:0; background:var(--paper); color:var(--ink);
   font-family: "EB Garamond", Garamond, Georgia, serif; font-size:19px; line-height:1.5; }
-main { max-width: 680px; margin: 0 auto; padding: 32px 24px 80px; }
+main { max-width: 680px; margin: 0 auto; padding: 12px 24px 80px; }
 
-/* two fencers who stand where they are and change from guard to guard */
-.duel { position:relative; width:100%; aspect-ratio: 2.05 / 1; }
+/* two fencers who stand where they are and answer each other's guards */
+.duel { position:relative; width:100%; aspect-ratio: 2380 / 1380; }
 .duel img { position:absolute; bottom:0; height:100%; width:auto; opacity:0;
-  transition: opacity .35s ease-in-out; user-select:none; }
+  transition: opacity .35s ease-in-out; user-select:none; pointer-events:none; }
 .duel img.on { opacity:1; }
 .duel .left { left:0; }
-.duel .right { right:0; }
+.duel .right { right:0; transform:scaleX(-1); }
+.duel button { position:absolute; top:0; bottom:0; width:50%; margin:0; padding:0; border:0;
+  background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.duel button.left { left:0; }
+.duel button.right { right:0; transform:none; }
+.duel button:focus-visible { outline:1px dashed var(--muted); outline-offset:-4px; }
 .guards { display:flex; justify-content:space-between; gap:1em; margin:.1em 0 0;
   font-style:italic; font-size:.8em; color:var(--muted); }
-.guards span { transition: opacity .35s ease-in-out; }
+.guards span { transition: opacity .3s ease-in-out; }
 .guards span.off { opacity:0; }
 @media (prefers-reduced-motion: reduce) { .duel img, .guards span { transition:none; } }
 
@@ -35,15 +40,27 @@ footer { margin-top:64px; color:var(--muted); font-size:.85em; border-top:1px so
 @media (max-width: 480px) { h1 { font-size:2.2em; } }
 </style></head>
 <body><main>
-<div class="duel" role="img" aria-label="Two swordsmen from Marozzo's Opera Nova face each other with two-handed swords, changing from one guard to another.">
-<img class="left on" src="fencer-left-1.png" alt="" width="734" height="640" data-guard="porta di ferro alta">
-<img class="left" src="fencer-left-2.png" alt="" width="734" height="640" data-guard="guardia di croce">
-<img class="left" src="fencer-left-3.png" alt="" width="734" height="640" data-guard="porta di ferro stretta">
-<img class="right on" src="fencer-right-1.png" alt="" width="734" height="640" data-guard="coda longa e stretta">
-<img class="right" src="fencer-right-2.png" alt="" width="734" height="640" data-guard="becca possa">
-<img class="right" src="fencer-right-3.png" alt="" width="734" height="640" data-guard="coda longa e alta">
+<div class="duel">
+<img class="left on" src="guard-pdfa.png" alt="" width="792" height="759" data-guard="pdfa">
+<img class="left" src="guard-pdfst.png" alt="" width="792" height="759" data-guard="pdfst">
+<img class="left" src="guard-pdfl.png" alt="" width="792" height="759" data-guard="pdfl">
+<img class="left" src="guard-cla.png" alt="" width="792" height="759" data-guard="cla">
+<img class="left" src="guard-croce.png" alt="" width="792" height="759" data-guard="croce">
+<img class="left" src="guard-faccia.png" alt="" width="792" height="759" data-guard="faccia">
+<img class="left" src="guard-testa.png" alt="" width="792" height="759" data-guard="testa">
+<img class="left" src="guard-intrare.png" alt="" width="792" height="759" data-guard="intrare">
+<img class="right on" src="guard-pdfa.png" alt="" width="792" height="759" data-guard="pdfa">
+<img class="right" src="guard-pdfst.png" alt="" width="792" height="759" data-guard="pdfst">
+<img class="right" src="guard-pdfl.png" alt="" width="792" height="759" data-guard="pdfl">
+<img class="right" src="guard-cla.png" alt="" width="792" height="759" data-guard="cla">
+<img class="right" src="guard-croce.png" alt="" width="792" height="759" data-guard="croce">
+<img class="right" src="guard-faccia.png" alt="" width="792" height="759" data-guard="faccia">
+<img class="right" src="guard-testa.png" alt="" width="792" height="759" data-guard="testa">
+<img class="right" src="guard-intrare.png" alt="" width="792" height="759" data-guard="intrare">
+<button class="left" type="button" aria-label="The left-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
+<button class="right" type="button" aria-label="The right-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 </div>
-<p class="guards" aria-hidden="true"><span class="left">porta di ferro alta</span><span class="right">coda longa e stretta</span></p>
+<p class="guards" aria-hidden="true"><span class="left">porta di ferro alta</span><span class="right">porta di ferro alta</span></p>
 <h1>Playing with swords</h1>
 <p class="tag">Old fencing books, read closely and tried out sword in hand.</p>
 
@@ -59,23 +76,76 @@ footer { margin-top:64px; color:var(--muted); font-size:.85em; border-top:1px so
 </main>
 <script>
 (function () {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var NAMES = {pdfa: "porta di ferro alta", pdfst: "porta di ferro stretta", pdfl: "porta di ferro larga", cla: "coda longa e alta", croce: "guardia di croce", faccia: "guardia di faccia", testa: "guardia di testa", intrare: "guardia d'intrare"};
+  // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
+  // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
+  var RULES = {
+    'pdfa|pdfa': ['testa', 'cla'],      // he waits: lift the sword to cut, or thrust (drill VII)
+    'pdfa|testa': ['testa'],            // he goes high: go high too
+    'testa|testa': ['intrare'],         // both high: enter under it
+    'testa|intrare': ['faccia'],        // his point comes in: beat it with the true edge (drill IVa)
+    'intrare|faccia': ['pdfl'],         // beaten: half mandritto to the leg (drill IVa)
+    'intrare|testa': ['pdfl'],
+    'intrare|pdfa': ['cla'],            // crossed thrust from guardia d'intrare (drill IVa)
+    'pdfl|testa': ['faccia'],           // he cuts at the head: parry in guardia di faccia (drill IVb)
+    'faccia|pdfl': ['cla', 'testa'],    // parried: roverso fendente (drill IVb)
+    'faccia|testa': ['cla'],
+    'cla|testa': ['croce'],             // he cuts as the sword falls: parry in croce (drill Ia)
+    'pdfst|testa': ['croce'],
+    'testa|pdfa': ['pdfl'],             // he waits: the mandritto falls into porta di ferro larga (drill Ib)
+    'testa|faccia': ['pdfl'],           // the cut is parried and falls
+    'pdfl|pdfa': ['pdfst'],             // beat his sword, mandritto to the legs (drill III)
+    'pdfa|cla': ['cla'],                // he thrusts: beat it and thrust back (drill II)
+    'cla|cla': ['pdfst']                // then the falso to the hands (drills II and VII)
+  };
+  var BY_MINE = { croce: ['pdfa'] };    // out of croce with the falso, back to wait (drill Ia)
+  var BY_HIS = { pdfa: ['cla', 'testa'], testa: ['faccia', 'croce'], cla: ['testa'], pdfst: ['testa'],
+                 pdfl: ['testa'], croce: ['pdfa'], faccia: ['testa'], intrare: ['faccia'] };
+  var REST = { pdfa: 'testa', testa: 'pdfl', pdfl: 'pdfa', cla: 'pdfst', pdfst: 'pdfa', croce: 'pdfa',
+               faccia: 'cla', intrare: 'pdfl' };
+
   var sides = ['left', 'right'].map(function (side) {
-    return { imgs: document.querySelectorAll('.duel .' + side),
-             name: document.querySelector('.guards .' + side), at: 0 };
+    var s = { at: 'pdfa', imgs: {}, name: document.querySelector('.guards .' + side),
+              button: document.querySelector('.duel button.' + side),
+              who: side === 'left' ? 'The left-hand swordsman' : 'The right-hand swordsman' };
+    Array.prototype.forEach.call(document.querySelectorAll('.duel img.' + side), function (img) {
+      s.imgs[img.getAttribute('data-guard')] = img;
+    });
+    return s;
   });
-  var turn = 0;
-  setInterval(function () {
-    var s = sides[turn++ % 2];
+
+  // The first of these lists that still has something in it once my own guard is taken out, and,
+  // when I am pressed twice running, the guard I have just left (so that pressing does not flip
+  // between two guards).
+  function next(mine, his, avoid) {
+    var lists = [RULES[mine + '|' + his] || [], BY_MINE[mine] || [], BY_HIS[his], [REST[mine]], Object.keys(NAMES)];
+    for (var k = 0; k < lists.length; k++) {
+      var options = lists[k].filter(function (g) { return g !== mine && g !== avoid; });
+      if (options.length) return options[Math.floor(Math.random() * options.length)];
+    }
+  }
+  function move(i) {
+    var s = sides[i], guard = next(s.at, sides[1 - i].at, last === i ? s.was : null);
+    last = i;
+    s.was = s.at;
     s.imgs[s.at].classList.remove('on');
-    s.at = (s.at + 1) % s.imgs.length;
-    s.imgs[s.at].classList.add('on');
+    s.imgs[guard].classList.add('on');
+    s.at = guard;
+    s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[guard] + '. Press for his next guard.');
     s.name.classList.add('off');
-    setTimeout(function () {
-      s.name.textContent = s.imgs[s.at].getAttribute('data-guard');
-      s.name.classList.remove('off');
-    }, 350);
-  }, 1700);
+    setTimeout(function () { s.name.textContent = NAMES[s.at]; s.name.classList.remove('off'); }, 300);
+  }
+
+  var turn = 0, timer = null, last = null;
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function wait(ms) {
+    clearTimeout(timer);
+    if (!still) timer = setTimeout(function () { move(turn); turn = 1 - turn; wait(1700); }, ms);
+  }
+  sides.forEach(function (s, i) {
+    s.button.addEventListener('click', function () { move(i); turn = 1 - i; wait(1100); });
+  });
+  wait(1700);
 })();
 </script>
 </body></html>
