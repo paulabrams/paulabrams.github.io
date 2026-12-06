@@ -197,17 +197,20 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 
   // The little game. A press on a swordsman takes him over. The arrow keys (or W A S D, or a finger
   // dragged across the picture) then take his guard up and down and walk him left and right. Up
-  // and down go round one set of guards, from the lowest hands to the highest and round again:
-  // POINT, the guards whose point threatens the other man, or AWAY, those whose point is turned
-  // away. The space bar (or a second tap on him) changes sets. The other man comes in and goes
+  // and down go round every guard (RING): up through POINT, the guards whose point threatens the
+  // other man, from the lowest hands to the highest; then over the head and down through AWAY, those
+  // whose point is turned away; and round again. So more presses down, past the lowest, bring the
+  // guards with the point away (Paul, 2026-12-06). The space bar (or a second tap on him) parries:
+  // it takes his sword straight to guardia di faccia, or if that would not stop the other's blade
+  // to a guard that does; pressed again there, back to the guard he left. The other man comes in and goes
   // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
   // both ways, unless the two blades are touching anywhere along their length: so the guard matters.
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
   // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
-  // himself: three of them running win the bout (Paul, 2026-12-06). The winner goes into guardia contra
-  // arme inastate, over the broken spears; the beaten man yields in coda longa e larga, backs away and keeps
-  // his blots; and three men come and give the score. Where a blade stops the other, blue sparks fly.
+  // himself: three of them running win the bout (Paul, 2026-12-06). The winner lifts his sword in megia
+  // spada (plate 33); the beaten man stands in guardia contra arme inastate, among the broken spears, and keeps
+  // his blots; both back away; and three men come and give the score. Where a blade stops the other, blue sparks fly.
   // A visitor who takes a swordsman over is told how Marozzo speaks of his enemy (SAYS: the first
   // assalto, cap. 161, in the primer's English; the Italian is the line's title). One whose man is
   // beaten is asked "Try again?", and if he does, told "Try not to die this time." (Paul's words).
@@ -215,15 +218,17 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
   var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate', 'piede'];
-  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [500, 406, 236, 551], piede: [580, 338, 579, 693]};
+  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [506, 357, 222, 512], piede: [580, 338, 579, 693]};
   var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
   var AWAY = ['cld', 'cll', 'inastate', 'testa'];
+  var RING = POINT.concat(AWAY.slice().reverse());  // up in front, over the head, down behind, and round
+  var COVER = 'faccia';                             // the guard the space bar goes to first
   var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
   var WIDE = PIC[1] * 2380 / 1440;                  // how wide the two stand together, in the picture's pixels
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
-  var WON = 'inastate', LOST = 'cll';               // the guards the winner and the beaten man end in
+  var WON = 'megiaspada', LOST = 'inastate';               // the guards the winner and the beaten man end in
   var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
   var SAYS = [
@@ -302,7 +307,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     var s = sides[i];
     s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (held === i ?
       'He is yours, with ' + s.life + ' of ' + LIFE + ' hit points: up and down change his guard, left and right walk him, ' +
-      'the space bar turns his point away or back. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
+'the space bar parries. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
   // held: the swordsman the visitor has taken over. He moves only as he is told, and the other goes on
@@ -402,9 +407,10 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture
   // (hit); or, if the two blades touch anywhere along it, where they touch (block): a blade that is on the
   // other's blade does not score. The two pictures face each other, so a point x across in one is gap - x
-  // across in the other.
-  function touch(i) {
-    var b = BLADES[sides[i].at], his = BLADES[sides[1 - i].at];
+  // across in the other. `mine` and `theirs` ask it of guards other than the ones the two are in.
+  function touch(i, mine, theirs) {
+    theirs = theirs || sides[1 - i].at;
+    var b = BLADES[mine || sides[i].at], his = BLADES[theirs];
     var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps);
     var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
     var ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;   // his blade: his cross + u e
@@ -414,7 +420,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       var u = Math.max(0, Math.min(1, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
       var px = his[0] + u * ex, py = his[1] + u * ey, apart = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
       if (apart <= least) { least = apart; met = [(x + px) / 2, (y + py) / 2]; }
-      if (!hit && body(sides[1 - i].at, x, y)) hit = [x, y];
+      if (!hit && body(theirs, x, y)) hit = [x, y];
     }
     return !hit ? null : met ? { block: met } : { hit: hit };
   }
@@ -484,21 +490,23 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     died = !sides[held].life ? held : null;
     tell(verdict(), died !== null);
     duel.classList.add('over');
+    // the three stand between the two, toward the beaten man, clear of the winner's lifted sword
+    if (three) three.style.left = 50 + 5 * ((sides[0].life ? 1 : 0) - (sides[1].life ? 1 : 0)) + '%';
     sides.forEach(function (s, i) {
       clearTimeout(s.due);
       s.due = null;
       if (s.life) { show(i, WON); place(i, Math.min(s.steps, 0)); }        // the winner stands back
-      else { show(i, LOST); wear(s); }                                    // the beaten man lowers his sword behind him
+      else { show(i, LOST); wear(s); }                                    // the beaten man, among the broken spears
       s.name.textContent = caption(s);
     });
     backing = setTimeout(retreat, 300);
     ending = setTimeout(function () { hold(null); }, 12000);
   }
   var backing = null, three = null;
-  function retreat() {                   // and backs away, a step at a time
+  function retreat() {                   // and both back away, a step at a time
     var more = false;
     sides.forEach(function (s, i) {
-      if (!s.life && s.steps > -BACK) { place(i, s.steps - 1); more = more || s.steps > -BACK; }
+      if (s.steps > -BACK) { place(i, s.steps - 1); more = more || s.steps > -BACK; }
     });
     if (more) backing = setTimeout(retreat, 200);
   }
@@ -530,17 +538,24 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   }
 
   // What the visitor's swordsman can be told to do.
-  function rung(up) {                    // the next guard up (1) or down (-1) in his set, and round again
+  function rung(up) {                    // the next guard up (1) or down (-1), and round again
     if (over) return;
-    var s = sides[held], set = POINT.indexOf(s.at) < 0 ? AWAY : POINT;
-    var guard = set[(set.indexOf(s.at) + up + set.length) % set.length];
+    var s = sides[held], guard = RING[(RING.indexOf(s.at) + up + RING.length) % RING.length];
+    s.left = null;
     if (guard !== s.at) { show(held, guard); wait(1100); }
   }
-  function flip() {                      // the guard of the other set with the hands nearest where they are
+  // A parry: guardia di faccia if the other's blade does not get past it as the two stand, or else the guard
+  // nearest it in the hands' height that stops his blade, or failing that one his blade does not reach.
+  // Pressed again where it has already brought him, it takes him back to the guard he left.
+  function parry() {
     if (over) return;
-    var s = sides[held], set = POINT.indexOf(s.at) < 0 ? POINT : AWAY, y = BLADES[s.at][1];
-    show(held, set.reduce(function (a, b) { return Math.abs(BLADES[b][1] - y) < Math.abs(BLADES[a][1] - y) ? b : a; }));
-    wait(1100);
+    var s = sides[held], his = sides[1 - held].at, high = BLADES[COVER][1];
+    function safe(guard) { var met = touch(1 - held, his, guard); return !met ? 1 : met.block ? 2 : 0; }
+    function near(a, b) { return Math.abs(BLADES[b][1] - high) < Math.abs(BLADES[a][1] - high) ? b : a; }
+    var stop = POINT.filter(function (g) { return safe(g) === 2; }), out = POINT.filter(function (g) { return safe(g) === 1; });
+    var guard = safe(COVER) || !(stop.length || out.length) ? COVER : (stop.length ? stop : out).reduce(near);
+    if (guard === s.at) { guard = s.left || s.at; s.left = null; } else if (!s.left) s.left = s.at;
+    if (guard !== s.at) { show(held, guard); wait(1100); }
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
     var to = sides[held].steps + (held === 0 ? right : -right);    // counted toward the other man
@@ -552,7 +567,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     label(i);
     s.button.addEventListener('click', function () {
       if (finger && finger.moved) return;
-      if (held === i && Date.now() - touched < 800) flip();    // a second tap on him: no space bar on a phone
+      if (held === i && Date.now() - touched < 800) parry();   // a second tap on him: no space bar on a phone
       else hold(held === i ? null : i);
       s.button.blur();                    // leave the space bar free: on a button it would be a press
     });
@@ -568,7 +583,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     var key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
     if (!key && e.key !== ' ') return;
     e.preventDefault();
-    if (!key) flip(); else if (key[0]) rung(key[0]); else walk(key[1]);
+    if (!key) parry(); else if (key[0]) rung(key[0]); else walk(key[1]);
   });
   // A finger dragged across the picture: every so far sideways is a step, every so far up or down a guard.
   duel.addEventListener('touchstart', function (e) {
