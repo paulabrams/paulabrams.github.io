@@ -209,8 +209,11 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // whose point is turned away; and round again. So more presses down, past the lowest, bring the
   // guards with the point away (Paul, 2026-12-06). The space bar (or a second tap on him) parries:
   // it takes his sword straight to guardia di faccia, or if that would not stop the other's blade
-  // to a guard that does; pressed again there, he steps back and opens in coda longa e distesa, so that the space
-  // bar alone keeps nobody safe (Paul, 2026-12-06). The other man comes in and goes
+  // to a guard that does; pressed again there, he makes Marozzo's fugge e cruove, "flee and cover" (Paul,
+  // 2026-12-06: "maybe pressing space should retreat like the fugge e cruove instead of distesa"): a leap
+  // back of LEAP steps and the sword into cinghiara porta di ferro, where that blow ends in the first
+  // assalto. With no room left behind him he cannot flee, and his sword goes away into coda longa e
+  // distesa, so that the space bar alone keeps nobody safe (Paul, 2026-12-06). The other man comes in and goes
   // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
   // both ways, unless the two blades are touching anywhere along their length: so the guard matters.
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
@@ -235,7 +238,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
   var AWAY = ['cld', 'cll', 'testa'];
   var RING = POINT.concat(AWAY.slice().reverse());  // up in front, over the head, down behind, and round
-  var COVER = 'faccia', OPEN = 'cld';               // the guard the space bar goes to first, and the one it goes to from there
+  var COVER = 'faccia', OPEN = 'cld';               // the guard the space bar goes to first, and the one a cornered man opens in
+  var FLEE = ['cpdf', 'cpdfa'], LEAP = 2;           // where fugge e cruove ends (parts V and X of the first assalto); its steps back
   var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
   var WIDE = PIC[1] * 2380 / 1440;                  // how wide the two stand together, in the picture's pixels
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
@@ -597,7 +601,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   }
   // A parry: guardia di faccia if the other's blade does not get past it as the two stand, or else the guard
   // nearest it in the hands' height that stops his blade, or failing that one his blade does not reach.
-  // Pressed when he is already in that guard, it takes him a step back and his sword away behind him (OPEN).
+  // Pressed when he is already in that guard, it is fugge e cruove: a leap back and the sword into the first
+  // of FLEE that the other's blade does not get past where he lands (the first, if neither); the name of the
+  // blow stands under him a moment. With no room to leap, his sword goes away behind him (OPEN).
   function parry() {
     if (over) return;
     var s = sides[held], his = sides[1 - held].at, high = BLADES[COVER][1];
@@ -605,11 +611,17 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     function near(a, b) { return Math.abs(BLADES[b][1] - high) < Math.abs(BLADES[a][1] - high) ? b : a; }
     var stop = POINT.filter(function (g) { return safe(g) === 2; }), out = POINT.filter(function (g) { return safe(g) === 1; });
     var guard = safe(COVER) || !(stop.length || out.length) ? COVER : (stop.length ? stop : out).reduce(near);
-    if (guard === s.at) {                // already there: a step back, and the sword away behind him
-      guard = OPEN;
-      if (s.steps > -room()) place(held, s.steps - 1);
-    }
+    var fled = guard === s.at && s.steps > -room();
+    if (fled) {                          // already there: flee and cover
+      place(held, Math.max(s.steps - LEAP, -room()));
+      guard = FLEE.filter(safe)[0] || FLEE[0];
+    } else if (guard === s.at) guard = OPEN;
     if (guard !== s.at) { show(held, guard); wait(1100); }
+    if (fled) {
+      setTimeout(function () { if (s.at === guard && !over) s.name.textContent = 'fugge e cruove'; }, 310);
+      setTimeout(function () { if (s.at === guard && !over) s.name.classList.add('off'); }, 1700);
+      setTimeout(function () { if (s.at === guard && !over) { s.name.textContent = caption(s); s.name.classList.remove('off'); } }, 2000);
+    }
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
     var to = sides[held].steps + (held === 0 ? right : -right);    // counted toward the other man
