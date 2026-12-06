@@ -205,8 +205,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
   // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
-  // himself: three of them running win the bout (Paul, 2026-12-06). The winner goes into guardia di
-  // piede, his point on the ground; the beaten man yields in coda longa e larga, backs away and keeps
+  // himself: three of them running win the bout (Paul, 2026-12-06). The winner goes into guardia contra
+  // arme inastate, over the broken spears; the beaten man yields in coda longa e larga, backs away and keeps
   // his blots; and three men come and give the score. Where a blade stops the other, blue sparks fly.
   // A visitor who takes a swordsman over is told how Marozzo speaks of his enemy (SAYS: the first
   // assalto, cap. 161, in the primer's English; the Italian is the line's title). One whose man is
@@ -223,6 +223,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
+  var WON = 'inastate', LOST = 'cll';               // the guards the winner and the beaten man end in
   var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
   var SAYS = [
@@ -483,13 +484,11 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     died = !sides[held].life ? held : null;
     tell(verdict(), died !== null);
     duel.classList.add('over');
-    // the three stand between the two, a little toward the beaten man, clear of the winner's sword
-    if (three) three.style.left = 50 + 3.5 * ((sides[0].life ? 1 : 0) - (sides[1].life ? 1 : 0)) + '%';
     sides.forEach(function (s, i) {
       clearTimeout(s.due);
       s.due = null;
-      if (s.life) { show(i, 'piede'); place(i, Math.min(s.steps, 0)); }    // the winner stands back, his point on the ground
-      else { show(i, 'cll'); wear(s); }                                    // the beaten man lowers his sword behind him
+      if (s.life) { show(i, WON); place(i, Math.min(s.steps, 0)); }        // the winner stands back
+      else { show(i, LOST); wear(s); }                                    // the beaten man lowers his sword behind him
       s.name.textContent = caption(s);
     });
     backing = setTimeout(retreat, 300);
