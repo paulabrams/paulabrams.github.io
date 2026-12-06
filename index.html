@@ -239,7 +239,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
   var WIDE = PIC[1] * 2380 / 1440;                  // how wide the two stand together, in the picture's pixels
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
-  var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
+  var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark at a bout's end; steps in between the two
+  var FAR = 10;                                     // the most steps back from his mark that a wide window gives him
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
   var MORE = 3, FAST = 4, QUICK = 0.8;              // the most extra hearts and quickenings; each quickening's share of his time
   var WON = 'megiaspada', LOST = 'inastate';               // the guards the winner and the beaten man end in
@@ -282,6 +283,13 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     return score + (he === sides[1 - held].full ? 'You need more practice.' : he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
   }
   var duel = document.querySelector('.duel');
+  // How many steps back from his mark a man may go (Paul, 2026-12-06: "widen the area the fencers can move
+  // on"): as many as keep his whole picture inside the window, out past the column of text, up to FAR; and
+  // never fewer than BACK, which is all a narrow window has. One who backs away can be followed that far.
+  function room() {
+    var box = duel.getBoundingClientRect(), beside = Math.min(box.left, document.documentElement.clientWidth - box.right);
+    return Math.max(BACK, Math.min(FAR, Math.floor((beside - BEHIND / WIDE * box.width) / (STEP * box.width))));
+  }
 
   var sides = ['left', 'right'].map(function (side) {
     var s = { at: 'pdfa', side: side, steps: 0, imgs: {}, name: document.querySelector('.guards .' + side),
@@ -410,8 +418,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       duel.insertBefore(img, s.button);
     });
   }
-  // The other man picks a spot, anywhere from behind his mark to as near as the two may come, walks
-  // there a step at a time, stands a moment and picks another.
+  // The other man picks a spot, anywhere from as near as the two may come to as far off as two men are who
+  // have each gone BACK from their marks, walks there a step at a time, stands a moment and picks another.
+  // So he follows a visitor who backs away, and may give ground to one who comes on.
   var walker = null, goal = 0;
   function prowl() {
     if (held === null) return;
@@ -421,7 +430,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       place(i, s.steps + (goal > s.steps ? 1 : -1));
       walker = setTimeout(prowl, 240 * quick);
     } else {
-      goal = Math.floor(Math.random() * (most + BACK + 1)) - BACK;
+      var least = Math.max(-room(), most - REACH - 2 * BACK);
+      goal = least + Math.floor(Math.random() * (most - least + 1));
       walker = setTimeout(prowl, (400 + Math.random() * 1400) * quick);
     }
   }
@@ -543,12 +553,14 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     ending = setTimeout(function () { hold(null); }, 12000);
   }
   var backing = null, three = null;
-  function retreat() {                   // and both back away, a step at a time
-    var more = false;
+  function retreat(pace) {               // and both go to stand BACK from their marks, a step at a time
+    var far = 0;
     sides.forEach(function (s, i) {
-      if (s.steps > -BACK) { place(i, s.steps - 1); more = more || s.steps > -BACK; }
+      far = Math.max(far, Math.abs(s.steps + BACK));
+      if (s.steps !== -BACK) place(i, s.steps + (s.steps > -BACK ? -1 : 1));
     });
-    if (more) backing = setTimeout(retreat, 130);
+    pace = pace || Math.min(130, 800 / far);         // however far the bout has ranged, there before the three come in
+    if (far > 1) backing = setTimeout(function () { retreat(pace); }, pace);
   }
   // The beaten man wears every touch of the bout. Each was made on him in some other guard, so each goes
   // to the spot of the man as he now stands that is nearest where it fell.
@@ -595,13 +607,13 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     var guard = safe(COVER) || !(stop.length || out.length) ? COVER : (stop.length ? stop : out).reduce(near);
     if (guard === s.at) {                // already there: a step back, and the sword away behind him
       guard = OPEN;
-      if (s.steps > -BACK) place(held, s.steps - 1);
+      if (s.steps > -room()) place(held, s.steps - 1);
     }
     if (guard !== s.at) { show(held, guard); wait(1100); }
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
     var to = sides[held].steps + (held === 0 ? right : -right);    // counted toward the other man
-    if (!over && to >= -BACK && to + sides[1 - held].steps <= REACH) place(held, to);
+    if (!over && to >= -room() && to + sides[1 - held].steps <= REACH) place(held, to);
   }
 
   var finger = null, touched = 0;        // a finger down on the picture, and when one last came off it
