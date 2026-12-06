@@ -17,7 +17,7 @@ main { max-width: 680px; margin: 0 auto; padding: 32px 24px 80px; }
   pointer-events:none; user-select:none; }
 .duel .left { left:0; }
 .duel .right { right:0; }
-.duel .clang { position:absolute; left:58%; top:5%; transform:translate(-50%,-50%) scale(.4) rotate(-8deg);
+.duel .clang { position:absolute; left:50%; top:9%; transform:translate(-50%,-50%) scale(.4) rotate(-8deg);
   color:var(--red); font-style:italic; font-size:1.7em; letter-spacing:.02em; opacity:0; white-space:nowrap; }
 .duel .clang::before, .duel .clang::after { content:"✦"; font-style:normal; font-size:.6em;
   vertical-align:.5em; margin:0 .3em; }
@@ -26,17 +26,17 @@ main { max-width: 680px; margin: 0 auto; padding: 32px 24px 80px; }
 .duel.go .clang { animation: clang 1.7s ease-out; }
 @keyframes step-left {
   0%, 100% { transform:none; }
-  14% { transform:translate(18%,-2%); }
-  28% { transform:translateX(38%); }
-  34% { transform:translateX(34%); }
-  40%, 68% { transform:translateX(36%); }
+  14% { transform:translate(11%,-2%); }
+  28% { transform:translateX(24%); }
+  34% { transform:translateX(20%); }
+  40%, 68% { transform:translateX(22%); }
 }
 @keyframes step-right {
   0%, 100% { transform:none; }
-  14% { transform:translate(-18%,-2%); }
-  28% { transform:translateX(-38%); }
-  34% { transform:translateX(-34%); }
-  40%, 68% { transform:translateX(-36%); }
+  14% { transform:translate(-11%,-2%); }
+  28% { transform:translateX(-24%); }
+  34% { transform:translateX(-20%); }
+  40%, 68% { transform:translateX(-22%); }
 }
 @keyframes clang {
   0%, 26% { opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(-8deg); }
@@ -60,8 +60,8 @@ footer { margin-top:64px; color:var(--muted); font-size:.85em; border-top:1px so
 </style></head>
 <body><main>
 <button class="duel" type="button" aria-label="Two swordsmen from Marozzo's Opera Nova. Press to make them cross swords.">
-<img class="left" src="swordsman-left.png" alt="" width="556" height="760">
-<img class="right" src="swordsman-right.png" alt="" width="578" height="760">
+<img class="left" src="swordsman-left.png" alt="" width="579" height="760">
+<img class="right" src="swordsman-right.png" alt="" width="566" height="760">
 <span class="clang" aria-hidden="true">clang!</span>
 </button>
 <h1>Playing with swords</h1>
