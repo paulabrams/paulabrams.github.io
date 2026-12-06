@@ -13,7 +13,7 @@ header { text-align:center; margin-bottom:40px; }
 /* two fencers who stand where they are and answer each other's guards */
 .duel { position:relative; width:100%; aspect-ratio: 2380 / 1380; }
 .duel img { position:absolute; bottom:0; height:100%; width:auto; opacity:0;
-  transition: opacity .35s ease-in-out; user-select:none; pointer-events:none; }
+  transition: opacity .35s ease-in-out, translate .25s ease-out; user-select:none; pointer-events:none; }
 .duel img.on { opacity:1; }
 .duel .left { left:0; }
 .duel .right { right:0; transform:scaleX(-1); }
@@ -22,11 +22,24 @@ header { text-align:center; margin-bottom:40px; }
 .duel button.left { left:0; }
 .duel button.right { right:0; transform:none; }
 .duel button:focus-visible { outline:1px dashed var(--muted); outline-offset:-4px; }
+/* where a sword has touched a swordsman: red under his ink, as if printed first. It stays a few seconds */
+.duel .wounds { position:absolute; bottom:0; height:100%; aspect-ratio: 792 / 759; pointer-events:none; }
+.wounds i { position:absolute; width:5.6%; aspect-ratio:1; margin:-2.8% 0 0 -2.8%; background:var(--red); opacity:.85;
+  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; filter:url(#blot); animation: blot .2s ease-out;
+  transition: opacity 1.4s ease-in; }
+.wounds i::after { content:""; position:absolute; left:92%; top:66%; width:30%; height:30%; border-radius:50%; background:inherit; }
+.wounds i.gone { opacity:0; }
+@keyframes blot { from { scale:.2; opacity:0; } }
 .guards { display:flex; justify-content:space-between; gap:1em; margin:.5em 0 0;
   font-style:italic; font-size:.8em; color:var(--muted); }
 .guards span { transition: opacity .3s ease-in-out; }
 .guards span.off { opacity:0; }
-@media (prefers-reduced-motion: reduce) { .duel img, .guards span { transition:none; } }
+.guards span.mine { color:var(--red); }      /* the swordsman a visitor has taken over */
+/* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
+@supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
+  .duel img.left, .duel .wounds.left { translate: calc(var(--left, 0) * 3cqw); }
+  .duel img.right, .duel .wounds.right { translate: calc(var(--right, 0) * -3cqw); } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span { transition:none; } .wounds i { animation:none; } }
 
 @font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
 /* the title as "OPERA NOVA" stands on Marozzo's title page: spaced capitals in an old printer's type, unevenly inked */
@@ -62,13 +75,16 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 <feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"/>
 <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="3" result="blot"/>
 <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.32" result="mask"/>
-<feComposite in="d" in2="mask" operator="in"/></filter></svg>
+<feComposite in="d" in2="mask" operator="in"/></filter>
+<filter id="blot" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="5"/>
+<feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <main>
 <header>
 <h1>Playing with swords</h1>
 <p class="motto"><img src="motto.png" width="1562" height="148" alt="faremo pure assai belle cose" title="Achille Marozzo, Opera Nova (1536), cap. 161, in the print of 1536">We shall do many fine things.</p>
 </header>
 <div class="duel">
+<div class="wounds left"></div><div class="wounds right"></div>
 <img class="left on" src="guard-pdfa.png" alt="" width="792" height="759" data-guard="pdfa">
 <img class="left" src="guard-pdfst.png" alt="" width="792" height="759" data-guard="pdfst">
 <img class="left" src="guard-pdfl.png" alt="" width="792" height="759" data-guard="pdfl">
@@ -140,9 +156,25 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var REST = { pdfa: 'testa', testa: 'pdfl', pdfl: 'pdfa', cla: 'pdfst', pdfst: 'pdfa', croce: 'pdfa',
                faccia: 'cla', intrare: 'pdfl' };
 
+  // The little game. A press on a swordsman takes him over: the arrow keys (or W A S D) then lift
+  // and lower his guard along LADDER and walk him a step left or right, and the space bar brings
+  // him back to HOME. The other man comes in and goes out as he pleases. A sword that touches the
+  // other man leaves a red blot on him, and that goes both ways, unless the other's blade lies
+  // across it on the way: so the guard matters. Made by tools/home_hits.py in the
+  // hema repo: BLADES, each sword from its cross to its point in the guard pictures' pixels, and
+  // hits.png, where each man's body is (a guard to every COLS columns, in LADDER's order, CELL
+  // pixels of the picture to each of its pixels).
+  var LADDER = ['pdfl', 'pdfst', 'pdfa', 'cla', 'croce', 'faccia', 'intrare', 'testa'];   // lowest sword to highest
+  var BLADES = {pdfl: [398, 445, 640, 614], pdfst: [396, 436, 691, 464], pdfa: [399, 349, 669, 225], cla: [383, 310, 676, 281], croce: [425, 233, 722, 254], faccia: [490, 260, 783, 316], intrare: [433, 199, 712, 298], testa: [349, 239, 150, 7]};
+  var HOME = 'pdfa';                               // the guard both start in
+  var COLS = 99, CELL = 8;
+  var PIC = [792, 759], SPAN = 759 * 2380 / 1380;   // a guard picture, and the two men's outer edges apart, in its pixels
+  var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of SPAN); steps back from his mark; steps in between the two
+  var duel = document.querySelector('.duel');
+
   var sides = ['left', 'right'].map(function (side) {
-    var s = { at: 'pdfa', imgs: {}, name: document.querySelector('.guards .' + side),
-              button: document.querySelector('.duel button.' + side),
+    var s = { at: 'pdfa', side: side, steps: 0, imgs: {}, name: document.querySelector('.guards .' + side),
+              button: document.querySelector('.duel button.' + side), wounds: document.querySelector('.wounds.' + side),
               who: side === 'left' ? 'The left-hand swordsman' : 'The right-hand swordsman' };
     Array.prototype.forEach.call(document.querySelectorAll('.duel img.' + side), function (img) {
       s.imgs[img.getAttribute('data-guard')] = img;
@@ -161,25 +193,151 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     }
   }
   function move(i) {
-    var s = sides[i], guard = next(s.at, sides[1 - i].at, last === i ? s.was : null);
+    show(i, next(sides[i].at, sides[1 - i].at, last === i ? sides[i].was : null));
+  }
+  function show(i, guard) {
+    var s = sides[i];
     last = i;
     s.was = s.at;
     s.imgs[s.at].classList.remove('on');
     s.imgs[guard].classList.add('on');
     s.at = guard;
-    s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[guard] + '. Press for his next guard.');
+    label(i);
     s.name.classList.add('off');
     setTimeout(function () { s.name.textContent = NAMES[s.at]; s.name.classList.remove('off'); }, 300);
+    judge(i);
+  }
+  function label(i) {
+    var s = sides[i];
+    s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (!keys ? 'Press for his next guard.' :
+      held === i ? 'He is yours: the arrow keys or W, A, S, D move him, the space bar brings him back to ' + NAMES[HOME] +
+                   '. Escape lets him go.' :
+      'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
-  var turn = 0, timer = null, last = null;
+  // held: the swordsman the visitor has taken over. He moves only as he is told, and the other goes on
+  // answering his guards and walks in and out (prowl). Let go, they walk back to their marks.
+  var turn = 0, timer = null, last = null, held = null;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var keys = window.matchMedia('(hover: hover) and (pointer: fine)').matches;   // no keyboard to play with on a phone
   function wait(ms) {
     clearTimeout(timer);
-    if (!still) timer = setTimeout(function () { move(turn); turn = 1 - turn; wait(1700); }, ms);
+    if (!still) timer = setTimeout(function () {
+      if (held !== null) turn = 1 - held;
+      move(turn); turn = 1 - turn; wait(1700);
+    }, ms);
   }
+  function place(i, steps) {
+    sides[i].steps = steps;
+    duel.style.setProperty('--' + sides[i].side, steps);
+    judge(null);
+  }
+  function hold(i) {
+    var was = held;
+    held = i;
+    clearTimeout(walker);
+    if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
+    if (i !== null) {
+      sides[i].name.classList.add('mine'); label(i);
+      if (!sheet.src) sheet.src = 'hits.png';
+      goal = sides[1 - i].steps;
+      if (!still) walker = setTimeout(prowl, 1200);
+    } else if (was !== null) place(1 - was, 0);
+    wait(1700);
+  }
+  // The other man picks a spot, anywhere from behind his mark to as near as the two may come, walks
+  // there a step at a time, stands a moment and picks another.
+  var walker = null, goal = 0;
+  function prowl() {
+    if (held === null) return;
+    var i = 1 - held, s = sides[i], most = REACH - sides[held].steps;
+    goal = Math.min(goal, most);
+    if (s.steps !== goal) {
+      place(i, s.steps + (goal > s.steps ? 1 : -1));
+      walker = setTimeout(prowl, 240);
+    } else {
+      goal = Math.floor(Math.random() * (most + BACK + 1)) - BACK;
+      walker = setTimeout(prowl, 400 + Math.random() * 1400);
+    }
+  }
+
+  // Where each man's body is: read from hits.png once somebody plays.
+  var bodies = null, sheet = new Image();
+  sheet.onload = function () {
+    var c = document.createElement('canvas');
+    c.width = sheet.width; c.height = sheet.height;
+    var pen = c.getContext('2d');
+    pen.drawImage(sheet, 0, 0);
+    try { bodies = pen.getImageData(0, 0, c.width, c.height); } catch (e) { }
+  };
+  function body(guard, x, y) {
+    var col = Math.floor(x / CELL), row = Math.floor(y / CELL);
+    return !!bodies && col >= 0 && col < COLS && row >= 0 && row < bodies.height &&
+      bodies.data[4 * (row * bodies.width + LADDER.indexOf(guard) * COLS + col) + 3] > 127;
+  }
+  // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture;
+  // nothing if the other's blade lies across it before that. The two pictures face each other, so a
+  // point x across in one is gap - x across in the other.
+  function touch(i) {
+    var b = BLADES[sides[i].at], his = BLADES[sides[1 - i].at];
+    var gap = SPAN * (1 - STEP * (sides[0].steps + sides[1].steps));
+    var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
+    var ex = his[2] - his[0], ey = his[3] - his[1], det = dx * ey - dy * ex;  // his blade: his cross + u e
+    var parried = 2;
+    if (det) {
+      var t = ((his[0] - ax) * ey - (his[1] - ay) * ex) / det, u = ((his[0] - ax) * dy - (his[1] - ay) * dx) / det;
+      if (t >= 0 && t <= 1 && u >= 0 && u <= 1) parried = t;
+    }
+    for (t = 0; t <= 1 && t < parried; t += 0.02) {
+      if (body(sides[1 - i].at, ax + t * dx, ay + t * dy)) return [ax + t * dx, ay + t * dy];
+    }
+    return null;
+  }
+  // After every change of guard (by `mover`) or step (null): a blade that has just come to touch the
+  // other man, or touches him again in a new guard, leaves its mark.
+  function judge(mover) {
+    sides.forEach(function (s, i) {
+      var at = touch(i);
+      if (at && (!s.touching || mover === i)) blot(1 - i, at);
+      s.touching = !!at;
+    });
+  }
+  function blot(i, at) {
+    var mark = document.createElement('i');
+    mark.style.left = at[0] / PIC[0] * 100 + '%';
+    mark.style.top = at[1] / PIC[1] * 100 + '%';
+    mark.style.rotate = Math.floor(Math.random() * 360) + 'deg';
+    sides[i].wounds.appendChild(mark);
+    setTimeout(function () { mark.classList.add('gone'); }, 5000);
+    setTimeout(function () { mark.remove(); }, 6500);
+  }
+
   sides.forEach(function (s, i) {
-    s.button.addEventListener('click', function () { move(i); turn = 1 - i; wait(1100); });
+    label(i);
+    s.button.addEventListener('click', function (e) {
+      if (!keys) { move(i); turn = 1 - i; wait(1100); return; }
+      hold(held === i ? null : i);
+      s.button.blur();                    // leave the space bar free: on a button it would be a press
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (held !== null && !duel.contains(e.target)) hold(null);
+  });
+  var KEYS = { ArrowUp: [1, 0], w: [1, 0], ArrowDown: [-1, 0], s: [-1, 0],
+               ArrowLeft: [0, -1], a: [0, -1], ArrowRight: [0, 1], d: [0, 1] };
+  document.addEventListener('keydown', function (e) {
+    if (held === null || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') { hold(null); return; }
+    var key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key], s = sides[held];
+    if (!key && e.key !== ' ') return;
+    e.preventDefault();
+    if (!key || key[0]) {
+      var guard = key ? LADDER[LADDER.indexOf(s.at) + key[0]] : HOME;
+      if (guard && guard !== s.at) { show(held, guard); wait(1100); }
+    } else {
+      var to = s.steps + (held === 0 ? key[1] : -key[1]);    // counted toward the other man
+      if (to >= -BACK && to + sides[1 - held].steps <= REACH) place(held, to);
+    }
   });
   wait(1700);
 })();
