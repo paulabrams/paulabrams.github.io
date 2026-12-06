@@ -52,12 +52,15 @@ header { text-align:center; margin-bottom:40px; }
 .points i { width:.7em; height:.7em; background:var(--red); border:1px solid var(--red);
   border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; transition: background-color .3s ease-in, border-color .3s ease-in; }
 .points i.lost { background:none; border-color:var(--muted); opacity:.55; }
-.duel img.beaten.on { opacity:.3; }          /* the man who has no hit points left */
+/* when a bout is over, the three men of Marozzo's first woodcut stand between the two and give the score */
+.duel img.judges { left:50%; bottom:14%; height:68%; transform:translateX(-50%); transition: opacity .6s ease-in-out; }
+.duel.over img.judges { opacity:1; }
+.wounds i.kept { animation:none; }           /* the beaten man's blots, which stay on him */
 /* a line to the visitor who plays: a word of Marozzo's on his enemy, and what to say to one who has lost */
 .say { min-height:1.5em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
 .say > * { animation: say .5s ease-in; }
 .say small { font-size:.85em; font-style:normal; letter-spacing:.04em; margin-left:.5em; }
-.say button { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; cursor:pointer;
+.say button { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; margin-left:.4em; cursor:pointer;
   text-decoration:underline; text-underline-offset:.18em; }
 @keyframes say { from { opacity:0; } }
 /* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
@@ -198,12 +201,13 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // POINT, the guards whose point threatens the other man, or AWAY, those whose point is turned
   // away. The space bar (or a second tap on him) changes sets. The other man comes in and goes
   // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
-  // both ways, unless the other's blade lies across it on the way: so the guard matters.
+  // both ways, unless the two blades are touching anywhere along their length: so the guard matters.
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
   // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
   // himself: three of them running win the bout (Paul, 2026-12-06). The winner goes into guardia di
-  // piede, his point on the ground. Where a blade stops the other, blue sparks fly.
+  // piede, his point on the ground; the beaten man yields in coda longa e larga, backs away and keeps
+  // his blots; and three men come and give the score. Where a blade stops the other, blue sparks fly.
   // A visitor who takes a swordsman over is told how Marozzo speaks of his enemy (SAYS: the first
   // assalto, cap. 161, in the primer's English; the Italian is the line's title). One whose man is
   // beaten is asked "Try again?", and if he does, told "Try not to die this time." (Paul's words).
@@ -219,32 +223,44 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
+  var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
   var SAYS = [
     ['For fear of that thrust he will uncover his lower parts.', 'per paura della detta ponta descoprirà le bande sue basse'],
     ['First you must go to find your enemy.', 'in prima l’è di bisogno che tu vadi attrovare el tuo nimico'],
     ['For fear of it he opens himself.', 'per paura lui de la ponta ditta se largarà']];
   var say = document.querySelector('.say'), said = 0, died = null;    // died: the swordsman the visitor last lost with
-  function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true for a press to play again
+  function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true to add a press to play again
     say.textContent = '';
     if (!text) return;
-    var line = document.createElement(more === true ? 'button' : 'span');
-    line.textContent = more && more !== true ? '“' + text + '”' : text;
-    if (more === true) {
-      line.type = 'button';
-      line.addEventListener('click', function (e) { e.stopPropagation(); hold(died); });
-    } else if (more) {
+    var line = say.appendChild(document.createElement('span'));
+    line.textContent = typeof more === 'string' ? '“' + text + '”' : text;
+    if (typeof more === 'string') {
       line.title = more + ' (Opera Nova, cap. 161)';
       line.appendChild(document.createElement('small')).textContent = 'Marozzo';
     }
-    say.appendChild(line);
+    if (more !== true) return;
+    var again = say.appendChild(document.createElement('button'));
+    again.type = 'button';
+    again.textContent = 'Try again?';
+    again.addEventListener('click', function (e) { e.stopPropagation(); hold(died); });
+  }
+  // What the three men say when a bout is over: the hit points each has left, the visitor's first, and a word
+  // (Paul, 2026-12-06: "you need more practice", "good job not dying", "you should get that looked at").
+  var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six'];
+  function verdict() {
+    var me = sides[held].life, he = sides[1 - held].life, score = COUNT[me] + ' to ' + COUNT[he] + '. ';
+    score = score.charAt(0).toUpperCase() + score.slice(1);
+    if (!me && !he) return score + 'Nobody wins a double.';
+    if (me) return score + (me === LIFE ? 'Not a mark on you.' : me > 3 ? 'Good job not dying.' : me > 1 ? 'You should get that looked at.' : 'You should sit down.');
+    return score + (he === LIFE ? 'You need more practice.' : he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
   }
   var duel = document.querySelector('.duel');
 
   var sides = ['left', 'right'].map(function (side) {
     var s = { at: 'pdfa', side: side, steps: 0, imgs: {}, name: document.querySelector('.guards .' + side),
               button: document.querySelector('.duel button.' + side), wounds: document.querySelector('.wounds.' + side),
-              life: LIFE, streak: 0, due: null, scored: 0, pips: document.querySelectorAll('.points .' + side + ' i'),
+              life: LIFE, streak: 0, due: null, scored: 0, hurts: [], pips: document.querySelectorAll('.points .' + side + ' i'),
               who: side === 'left' ? 'The left-hand swordsman' : 'The right-hand swordsman' };
     Array.prototype.forEach.call(document.querySelectorAll('.duel img.' + side), function (img) {
       s.imgs[img.getAttribute('data-guard')] = img;
@@ -309,15 +325,21 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     held = i;
     clearTimeout(walker);
     clearTimeout(ending);
+    clearTimeout(backing);
     duel.classList.toggle('playing', i !== null);
+    duel.classList.remove('over');
     points.classList.toggle('on', i !== null);
     var ended = over;
     over = false;
-    sides.forEach(function (s) {          // a new bout: both whole again
+    sides.forEach(function (s, k) {       // a new bout: both whole again
       clearTimeout(s.due);
-      s.life = LIFE; s.streak = 0; s.due = null; s.scored = 0;
+      s.life = LIFE; s.streak = 0; s.due = null; s.scored = 0; s.hurts = [];
       pips(s);
-      if (ended) { s.name.textContent = caption(s); s.imgs[s.at].classList.remove('beaten'); }
+      if (ended) {                        // and after a bout, back on their marks in porta di ferro alta
+        show(k, 'pdfa'); place(k, 0);
+        s.name.textContent = caption(s);
+        Array.prototype.forEach.call(s.wounds.querySelectorAll('.kept'), function (mark) { mark.remove(); });
+      }
     });
     if (i === null) { if (died === null) tell(''); }
     else if (died !== null) { tell('Try not to die this time.'); died = null; }
@@ -325,7 +347,13 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
     if (i !== null) {
       sides[i].name.classList.add('mine'); label(i);
-      if (!sheet.src) { sheet.src = 'hits.png'; sides.forEach(rest); }
+      if (!sheet.src) {
+        sheet.src = 'hits.png';
+        sides.forEach(rest);
+        three = new Image(489, 569);
+        three.className = 'judges'; three.alt = ''; three.src = 'judges.png';
+        duel.insertBefore(three, duel.querySelector('img'));      // behind the two swordsmen
+      }
       goal = sides[1 - i].steps;
       if (!still) walker = setTimeout(prowl, 1200);
     } else if (was !== null) place(1 - was, 0);
@@ -371,24 +399,23 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       bodies.data[4 * (row * bodies.width + ORDER.indexOf(guard) * COLS + col) + 3] > 127;
   }
   // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture
-  // (hit); or, if the other's blade lies across it before that, where the two blades meet (block). The
-  // two pictures face each other, so a point x across in one is gap - x across in the other.
+  // (hit); or, if the two blades touch anywhere along it, where they touch (block): a blade that is on the
+  // other's blade does not score. The two pictures face each other, so a point x across in one is gap - x
+  // across in the other.
   function touch(i) {
     var b = BLADES[sides[i].at], his = BLADES[sides[1 - i].at];
     var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps);
     var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
-    var ex = his[2] - his[0], ey = his[3] - his[1], det = dx * ey - dy * ex;  // his blade: his cross + u e
-    var parried = 2;
-    if (det) {
-      var t = ((his[0] - ax) * ey - (his[1] - ay) * ex) / det, u = ((his[0] - ax) * dy - (his[1] - ay) * dx) / det;
-      if (t >= 0 && t <= 1 && u >= 0 && u <= 1) parried = t;
+    var ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;   // his blade: his cross + u e
+    var hit = null, met = null, least = PARRY;
+    for (var t = 0; t <= 1; t += 0.02) {
+      var x = ax + t * dx, y = ay + t * dy;
+      var u = Math.max(0, Math.min(1, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
+      var px = his[0] + u * ex, py = his[1] + u * ey, apart = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+      if (apart <= least) { least = apart; met = [(x + px) / 2, (y + py) / 2]; }
+      if (!hit && body(sides[1 - i].at, x, y)) hit = [x, y];
     }
-    for (t = 0; t <= 1; t += 0.02) {
-      if (body(sides[1 - i].at, ax + t * dx, ay + t * dy)) {
-        return t < parried ? { hit: [ax + t * dx, ay + t * dy] } : { block: [ax + parried * dx, ay + parried * dy] };
-      }
-    }
-    return null;
+    return !hit ? null : met ? { block: met } : { hit: hit };
   }
   // After every change of guard (by `mover`) or step (null): a blade that has just come to touch the
   // other man, or touches him again in a new guard, leaves its mark and takes his hit points. A blade
@@ -449,27 +476,56 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       pip.classList.toggle('lost', s.side === 'left' ? k >= s.life : k < LIFE - s.life);
     });
   }
-  function settle() {                    // a man with nothing left is beaten; a moment later both are let go
+  function settle() {                    // a man with nothing left is beaten; some seconds later both are let go
     if (sides[0].life && sides[1].life) return;
     over = true;
     clearTimeout(walker); clearTimeout(timer);
-    died = held !== null && !sides[held].life ? held : null;
-    tell(died === null ? '' : 'Try again?', true);
+    died = !sides[held].life ? held : null;
+    tell(verdict(), died !== null);
+    duel.classList.add('over');
+    // the three stand between the two, a little toward the beaten man, clear of the winner's sword
+    if (three) three.style.left = 50 + 3.5 * ((sides[0].life ? 1 : 0) - (sides[1].life ? 1 : 0)) + '%';
     sides.forEach(function (s, i) {
       clearTimeout(s.due);
       s.due = null;
+      if (s.life) { show(i, 'piede'); place(i, Math.min(s.steps, 0)); }    // the winner stands back, his point on the ground
+      else { show(i, 'cll'); wear(s); }                                    // the beaten man lowers his sword behind him
       s.name.textContent = caption(s);
-      if (!s.life) s.imgs[s.at].classList.add('beaten');
-      else { show(i, 'piede'); place(i, Math.min(s.steps, 0)); }    // the winner stands back, his point on the ground
     });
-    ending = setTimeout(function () { hold(null); }, 3200);
+    backing = setTimeout(retreat, 300);
+    ending = setTimeout(function () { hold(null); }, 12000);
   }
-  function blot(i, at) {
+  var backing = null, three = null;
+  function retreat() {                   // and backs away, a step at a time
+    var more = false;
+    sides.forEach(function (s, i) {
+      if (!s.life && s.steps > -BACK) { place(i, s.steps - 1); more = more || s.steps > -BACK; }
+    });
+    if (more) backing = setTimeout(retreat, 200);
+  }
+  // The beaten man wears every touch of the bout. Each was made on him in some other guard, so each goes
+  // to the spot of the man as he now stands that is nearest where it fell.
+  function wear(s) {
+    s.wounds.textContent = '';
+    s.hurts.forEach(function (at) {
+      var best = at, least = Infinity;
+      for (var row = 0; bodies && row < bodies.height; row++) {
+        for (var col = 0; col < COLS; col++) {
+          var x = (col + 0.5) * CELL, y = (row + 0.5) * CELL, far = (x - at[0]) * (x - at[0]) + (y - at[1]) * (y - at[1]);
+          if (far < least && body(s.at, x, y)) { least = far; best = [x, y]; }
+        }
+      }
+      blot(sides.indexOf(s), best, true);
+    });
+  }
+  function blot(i, at, kept) {           // kept: it stays until the two are let go
     var mark = document.createElement('i');
     mark.style.left = at[0] / PIC[0] * 100 + '%';
     mark.style.top = at[1] / PIC[1] * 100 + '%';
     mark.style.rotate = Math.floor(Math.random() * 360) + 'deg';
     sides[i].wounds.appendChild(mark);
+    if (kept) { mark.className = 'kept'; return; }
+    sides[i].hurts.push(at);
     setTimeout(function () { mark.classList.add('gone'); }, 5000);
     setTimeout(function () { mark.remove(); }, 6500);
   }
