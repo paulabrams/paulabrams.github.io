@@ -28,7 +28,7 @@ main { max-width: 680px; margin: 0 auto; padding: 12px 24px 80px; }
 @media (prefers-reduced-motion: reduce) { .duel img, .guards span { transition:none; } }
 
 h1 { font-size: 2.9em; line-height:1.1; letter-spacing:.03em; margin:.35em 0 .2em; text-align:center; }
-.tag { text-align:center; font-style:italic; color:var(--muted); margin:0 0 2.2em; }
+.tag { text-align:center; font-style:italic; color:var(--muted); margin:0 0 1.8em; }
 a.entry { display:block; border:1px solid var(--ink); padding:16px; background:#fbf6ea;
   text-decoration:none; color:var(--ink); transition: transform .15s ease, box-shadow .15s ease; }
 a.entry:hover { transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--ink); }
@@ -36,6 +36,11 @@ a.entry:hover { transform:translate(-2px,-2px); box-shadow:4px 4px 0 var(--ink);
 .entry span { display:block; }
 .entry .name { color:var(--red); font-size:1.35em; font-style:italic; margin-top:.5em; }
 .entry .what { color:var(--muted); font-style:italic; }
+.shelf { margin:0 0 .5em; font-size:.85em; letter-spacing:.04em; color:var(--muted); text-align:center; }
+a.entry.second { display:grid; grid-template-columns: 44% 1fr; gap:16px; align-items:center; margin-top:20px; }
+.entry.second .name { margin-top:0; font-size:1.2em; }
+.entry.second .what { font-size:.92em; }
+@media (max-width: 480px) { a.entry.second { grid-template-columns:1fr; gap:0; } .entry.second .name { margin-top:.5em; } }
 footer { margin-top:64px; color:var(--muted); font-size:.85em; border-top:1px solid var(--ink); padding-top:12px; }
 @media (max-width: 480px) { h1 { font-size:2.2em; } }
 </style></head>
@@ -64,10 +69,18 @@ footer { margin-top:64px; color:var(--muted); font-size:.85em; border-top:1px so
 <h1>Playing with swords</h1>
 <p class="tag">Old fencing books, read closely and tried out sword in hand.</p>
 
-<a class="entry" href="marozzo/">
+<p class="shelf">Achille Marozzo, <i>Opera Nova</i> (Modena, 1536) · the two-handed sword</p>
+<a class="entry" href="marozzo/primo-assalto.html">
 <img src="marozzo/spadone/primo-assalto-primer.jpg" alt="The primer booklet for Marozzo's first assalto of the two-handed sword: the cover and the two facing pages of part I">
-<span class="name">Marozzo</span>
-<span class="what">Study posters, booklets and videos from Achille Marozzo's <i>Opera Nova</i> (Modena, 1536): the two-handed sword.</span>
+<span class="name">Primo assalto</span>
+<span class="what">A primer that takes the first assalto one part at a time: Marozzo's words in Italian and English, the sequence in his woodcuts, and ten paired drills. With a video and a poster.</span>
+</a>
+<a class="entry second" href="marozzo/secondo-assalto.html">
+<img src="marozzo/spadone/secondo-assalto-primer.jpg" alt="The primer booklet for Marozzo's second assalto of the two-handed sword: the cover and the two facing pages of part I">
+<span class="text">
+<span class="name">Secondo assalto</span>
+<span class="what">The second assalto, in wide and narrow play together: a primer, a video and posters.</span>
+</span>
 </a>
 
 <footer>
