@@ -202,7 +202,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // whose point is turned away; and round again. So more presses down, past the lowest, bring the
   // guards with the point away (Paul, 2026-12-06). The space bar (or a second tap on him) parries:
   // it takes his sword straight to guardia di faccia, or if that would not stop the other's blade
-  // to a guard that does; pressed again there, it opens him in coda longa e distesa, so that the space
+  // to a guard that does; pressed again there, he steps back and opens in coda longa e distesa, so that the space
   // bar alone keeps nobody safe (Paul, 2026-12-06). The other man comes in and goes
   // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
   // both ways, unless the two blades are touching anywhere along their length: so the guard matters.
@@ -558,7 +558,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   }
   // A parry: guardia di faccia if the other's blade does not get past it as the two stand, or else the guard
   // nearest it in the hands' height that stops his blade, or failing that one his blade does not reach.
-  // Pressed when he is already in that guard, it takes his sword away behind him instead (OPEN).
+  // Pressed when he is already in that guard, it takes him a step back and his sword away behind him (OPEN).
   function parry() {
     if (over) return;
     var s = sides[held], his = sides[1 - held].at, high = BLADES[COVER][1];
@@ -566,7 +566,10 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     function near(a, b) { return Math.abs(BLADES[b][1] - high) < Math.abs(BLADES[a][1] - high) ? b : a; }
     var stop = POINT.filter(function (g) { return safe(g) === 2; }), out = POINT.filter(function (g) { return safe(g) === 1; });
     var guard = safe(COVER) || !(stop.length || out.length) ? COVER : (stop.length ? stop : out).reduce(near);
-    if (guard === s.at) guard = OPEN;
+    if (guard === s.at) {                // already there: a step back, and the sword away behind him
+      guard = OPEN;
+      if (s.steps > -BACK) place(held, s.steps - 1);
+    }
     if (guard !== s.at) { show(held, guard); wait(1100); }
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
