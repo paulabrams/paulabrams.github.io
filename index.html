@@ -53,11 +53,18 @@ header { text-align:center; margin-bottom:40px; }
   border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; transition: background-color .3s ease-in, border-color .3s ease-in; }
 .points i.lost { background:none; border-color:var(--muted); opacity:.55; }
 .duel img.beaten.on { opacity:.3; }          /* the man who has no hit points left */
+/* a line to the visitor who plays: a word of Marozzo's on his enemy, and what to say to one who has lost */
+.say { min-height:1.5em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
+.say > * { animation: say .5s ease-in; }
+.say small { font-size:.85em; font-style:normal; letter-spacing:.04em; margin-left:.5em; }
+.say button { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; cursor:pointer;
+  text-decoration:underline; text-underline-offset:.18em; }
+@keyframes say { from { opacity:0; } }
 /* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
 @supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
   .duel img.left, .duel .wounds.left { translate: calc(var(--left, 0) * 3cqw); }
   .duel img.right, .duel .wounds.right { translate: calc(var(--right, 0) * -3cqw); } }
-@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i, .say > * { animation:none; } }
 
 @font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
 /* the title as "OPERA NOVA" stands on Marozzo's title page: spaced capitals in an old printer's type, unevenly inked */
@@ -85,6 +92,7 @@ a.entry.second { display:grid; grid-template-columns: 40% 1fr; gap:24px; align-i
 footer a { color:inherit; }
 footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center; }
 @media (max-width: 480px) { .guards { min-height:3em; }    /* room for a long name on two lines */
+  .say { min-height:3em; }
   main { padding:44px 18px 64px; } header { margin-bottom:28px; } .shelf-block { margin-top:60px; }
   .shelf { margin-bottom:22px; } a.entry { padding:14px; } footer { margin-top:64px; } }
 </style></head>
@@ -125,6 +133,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 </div>
 <p class="guards" aria-hidden="true"><span class="left">porta di ferro alta</span><span class="right">porta di ferro alta</span></p>
 <p class="points" aria-hidden="true"><span class="left"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="right"><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
+<p class="say" aria-live="polite"></p>
 
 <section class="shelf-block">
 <p class="shelf"><span>Achille Marozzo, <i>Opera Nova</i> (Modena, 1536) · the two-handed sword</span></p>
@@ -195,6 +204,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
   // himself: three of them running win the bout (Paul, 2026-12-06). The winner goes into guardia di
   // piede, his point on the ground. Where a blade stops the other, blue sparks fly.
+  // A visitor who takes a swordsman over is told how Marozzo speaks of his enemy (SAYS: the first
+  // assalto, cap. 161, in the primer's English; the Italian is the line's title). One whose man is
+  // beaten is asked "Try again?", and if he does, told "Try not to die this time." (Paul's words).
   // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
   // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
@@ -208,6 +220,25 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
   var points = document.querySelector('.points');
+  var SAYS = [
+    ['For fear of that thrust he will uncover his lower parts.', 'per paura della detta ponta descoprirà le bande sue basse'],
+    ['First you must go to find your enemy.', 'in prima l’è di bisogno che tu vadi attrovare el tuo nimico'],
+    ['For fear of it he opens himself.', 'per paura lui de la ponta ditta se largarà']];
+  var say = document.querySelector('.say'), said = 0, died = null;    // died: the swordsman the visitor last lost with
+  function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true for a press to play again
+    say.textContent = '';
+    if (!text) return;
+    var line = document.createElement(more === true ? 'button' : 'span');
+    line.textContent = more && more !== true ? '“' + text + '”' : text;
+    if (more === true) {
+      line.type = 'button';
+      line.addEventListener('click', function (e) { e.stopPropagation(); hold(died); });
+    } else if (more) {
+      line.title = more + ' (Opera Nova, cap. 161)';
+      line.appendChild(document.createElement('small')).textContent = 'Marozzo';
+    }
+    say.appendChild(line);
+  }
   var duel = document.querySelector('.duel');
 
   var sides = ['left', 'right'].map(function (side) {
@@ -288,6 +319,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       pips(s);
       if (ended) { s.name.textContent = caption(s); s.imgs[s.at].classList.remove('beaten'); }
     });
+    if (i === null) { if (died === null) tell(''); }
+    else if (died !== null) { tell('Try not to die this time.'); died = null; }
+    else { tell(SAYS[said % SAYS.length][0], SAYS[said % SAYS.length][1]); said++; }
     if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
     if (i !== null) {
       sides[i].name.classList.add('mine'); label(i);
@@ -419,6 +453,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     if (sides[0].life && sides[1].life) return;
     over = true;
     clearTimeout(walker); clearTimeout(timer);
+    died = held !== null && !sides[held].life ? held : null;
+    tell(died === null ? '' : 'Try again?', true);
     sides.forEach(function (s, i) {
       clearTimeout(s.due);
       s.due = null;
