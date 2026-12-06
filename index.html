@@ -44,17 +44,18 @@ header { text-align:center; margin-bottom:40px; }
 .guards .right { text-align:right; }
 .guards span.off { opacity:0; }
 .guards span.mine { color:var(--red); }      /* the swordsman a visitor has taken over */
-/* each man's six hit points, shown while somebody plays: a red blot each, an empty ring once it is lost */
-.points { display:flex; justify-content:space-between; height:.7em; margin:.4em 0 0; font-size:.8em;
+/* each man's six hit points, shown while somebody plays: a red heart each, as a printer's ornament a little
+   unevenly inked (Paul, 2026-12-06: "use printing press style hearts"), and its outline once it is lost */
+.points { display:flex; justify-content:space-between; height:1em; margin:.4em 0 0; font-size:.8em;
   opacity:0; transition: opacity .3s ease-in-out; }
 .points.on { opacity:1; }
-.points span { display:flex; gap:.3em; }
-.points i { width:.7em; height:.7em; background:var(--red); border:1px solid var(--red);
-  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; transition: background-color .3s ease-in, border-color .3s ease-in; }
-.points i.lost { background:none; border-color:var(--muted); opacity:.55; }
+.points span { display:flex; gap:.22em; filter:url(#pressed); }
+.points i { width:1.1em; height:1em; background:var(--red); transition: background-color .3s ease-in, opacity .3s ease-in;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.points i.lost { background:var(--muted); opacity:.6; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); }
 /* when a bout is over, the three men of Marozzo's first woodcut stand between the two and give the score */
 .duel img.judges { left:50%; bottom:14%; height:68%; transform:translateX(-50%); transition: opacity .6s ease-in-out; }
-.duel.over img.judges { opacity:1; }
+.duel.over img.judges { opacity:1; transition-delay:1s; }      /* once the two have backed away */
 .wounds i.kept { animation:none; }           /* the beaten man's blots, which stay on him */
 /* a line to the visitor who plays: a word of Marozzo's on his enemy, and what to say to one who has lost */
 .say { min-height:1.5em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
@@ -105,6 +106,12 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 <feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"/>
 <feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="3" result="blot"/>
 <feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.32" result="mask"/>
+<feComposite in="d" in2="mask" operator="in"/></filter>
+<filter id="pressed" x="-5%" y="-15%" width="110%" height="130%">
+<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.09 0.12" numOctaves="2" seed="4" result="blot"/>
+<feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.7 1.3" result="mask"/>
 <feComposite in="d" in2="mask" operator="in"/></filter>
 <filter id="blot" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="5"/>
 <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
@@ -213,6 +220,10 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // spada (plate 33); the beaten man stands in guardia contra arme inastate, among the broken spears (a
   // guard that is only for him: the visitor's up and down do not go through it), and keeps
   // his blots; both back away; and three men come and give the score. Where a blade stops the other, blue sparks fly.
+  // A visitor who wins finds the next bout harder (Paul, 2026-12-06: "make the next match tougher, using a
+  // handicap (extra hearts for the other guy) or making the other guy faster"): each win running takes
+  // `level` up one, a loss takes it down one. The levels give the other man by turns a heart more, up to
+  // MORE of them, and less time between his moves (QUICK of it each time), up to FAST times: see harder().
   // A visitor who takes a swordsman over is told how Marozzo speaks of his enemy (SAYS: the first
   // assalto, cap. 161, in the primer's English; the Italian is the line's title). One whose man is
   // beaten is asked "Try again?", and if he does, told "Try not to die this time." (Paul's words).
@@ -230,6 +241,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark; steps in between the two
   var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
+  var MORE = 3, FAST = 4, QUICK = 0.8;              // the most extra hearts and quickenings; each quickening's share of his time
   var WON = 'megiaspada', LOST = 'inastate';               // the guards the winner and the beaten man end in
   var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
@@ -248,27 +260,33 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       line.appendChild(document.createElement('small')).textContent = 'Marozzo';
     }
     if (more !== true) return;
-    var again = say.appendChild(document.createElement('button'));
+    var again = say.appendChild(document.createElement('button')), who = held;
     again.type = 'button';
-    again.textContent = 'Try again?';
-    again.addEventListener('click', function (e) { e.stopPropagation(); hold(died); });
+    again.textContent = died === null ? 'Another bout?' : 'Try again?';
+    again.addEventListener('click', function (e) { e.stopPropagation(); hold(who); });
+  }
+  // How hard the other man is: level goes up with each bout the visitor wins and down with each he loses.
+  var level = 0, risen = false, quick = 1;
+  function harder(at) {                  // his extra hearts and how much less time he takes, at a level
+    var hearts = Math.min(Math.ceil(at / 2), MORE);
+    return { hearts: hearts, pace: Math.pow(QUICK, Math.min(at - hearts, FAST)) };
   }
   // What the three men say when a bout is over: the hit points each has left, the visitor's first, and a word
   // (Paul, 2026-12-06: "you need more practice", "good job not dying", "you should get that looked at").
-  var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six'];
+  var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   function verdict() {
     var me = sides[held].life, he = sides[1 - held].life, score = COUNT[me] + ' to ' + COUNT[he] + '. ';
     score = score.charAt(0).toUpperCase() + score.slice(1);
     if (!me && !he) return score + 'Nobody wins a double.';
-    if (me) return score + (me === LIFE ? 'Not a mark on you.' : me > 3 ? 'Good job not dying.' : me > 1 ? 'You should get that looked at.' : 'You should sit down.');
-    return score + (he === LIFE ? 'You need more practice.' : he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
+    if (me) return score + (me === sides[held].full ? 'Not a mark on you.' : me > 3 ? 'Good job not dying.' : me > 1 ? 'You should get that looked at.' : 'You should sit down.');
+    return score + (he === sides[1 - held].full ? 'You need more practice.' : he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
   }
   var duel = document.querySelector('.duel');
 
   var sides = ['left', 'right'].map(function (side) {
     var s = { at: 'pdfa', side: side, steps: 0, imgs: {}, name: document.querySelector('.guards .' + side),
               button: document.querySelector('.duel button.' + side), wounds: document.querySelector('.wounds.' + side),
-              life: LIFE, streak: 0, due: null, scored: 0, hurts: [], pips: document.querySelectorAll('.points .' + side + ' i'),
+              life: LIFE, full: LIFE, streak: 0, due: null, scored: 0, hurts: [], row: document.querySelector('.points .' + side),
               who: side === 'left' ? 'The left-hand swordsman' : 'The right-hand swordsman' };
     Array.prototype.forEach.call(document.querySelectorAll('.duel img.' + side), function (img) {
       s.imgs[img.getAttribute('data-guard')] = img;
@@ -318,7 +336,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   function label(i) {
     var s = sides[i];
     s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (held === i ?
-      'He is yours, with ' + s.life + ' of ' + LIFE + ' hit points: up and down change his guard, left and right walk him, ' +
+      'He is yours, with ' + s.life + ' of ' + s.full + ' hit points: up and down change his guard, left and right walk him, ' +
 'the space bar parries. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
@@ -331,7 +349,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     if (!still) timer = setTimeout(function () {
       if (held !== null) turn = 1 - held;
       move(turn); turn = 1 - turn; wait(1700);
-    }, ms);
+    }, ms * (held === null ? 1 : quick));
   }
   function place(i, steps) {
     sides[i].steps = steps;
@@ -348,20 +366,25 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     duel.classList.remove('over');
     points.classList.toggle('on', i !== null);
     var ended = over;
+    if (ended) sides.forEach(function (s, k) {    // after a bout, back on their marks in porta di ferro alta, before
+      show(k, 'pdfa'); place(k, 0);               // anything counts again: on the way a blade may cross the other man
+      s.wounds.textContent = '';
+    });
     over = false;
-    sides.forEach(function (s, k) {       // a new bout: both whole again
+    var hard = harder(level);
+    quick = hard.pace;
+    sides.forEach(function (s, k) {       // a new bout: both whole again, the other man with his extra hearts
       clearTimeout(s.due);
-      s.life = LIFE; s.streak = 0; s.due = null; s.scored = 0; s.hurts = [];
+      s.life = s.full = LIFE + (i !== null && k !== i ? hard.hearts : 0);
+      s.streak = 0; s.due = null; s.scored = 0; s.hurts = [];
       pips(s);
-      if (ended) {                        // and after a bout, back on their marks in porta di ferro alta
-        show(k, 'pdfa'); place(k, 0);
-        s.name.textContent = caption(s);
-        Array.prototype.forEach.call(s.wounds.querySelectorAll('.kept'), function (mark) { mark.remove(); });
-      }
+      if (ended) s.name.textContent = caption(s);
     });
     if (i === null) { if (died === null) tell(''); }
     else if (died !== null) { tell('Try not to die this time.'); died = null; }
+    else if (risen) tell(hard.hearts > harder(level - 1).hearts ? 'He has ' + COUNT[LIFE + hard.hearts] + ' hearts this time.' : 'He is quicker this time.');
     else { tell(SAYS[said % SAYS.length][0], SAYS[said % SAYS.length][1]); said++; }
+    if (i !== null) risen = false;
     if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
     if (i !== null) {
       sides[i].name.classList.add('mine'); label(i);
@@ -396,10 +419,10 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     goal = Math.min(goal, most);
     if (s.steps !== goal) {
       place(i, s.steps + (goal > s.steps ? 1 : -1));
-      walker = setTimeout(prowl, 240);
+      walker = setTimeout(prowl, 240 * quick);
     } else {
       goal = Math.floor(Math.random() * (most + BACK + 1)) - BACK;
-      walker = setTimeout(prowl, 400 + Math.random() * 1400);
+      walker = setTimeout(prowl, (400 + Math.random() * 1400) * quick);
     }
   }
 
@@ -491,9 +514,11 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     pips(s);
     label(sides.indexOf(s));
   }
-  function pips(s) {                     // each man's are lost from the middle of the page outward
-    Array.prototype.forEach.call(s.pips, function (pip, k) {
-      pip.classList.toggle('lost', s.side === 'left' ? k >= s.life : k < LIFE - s.life);
+  function pips(s) {                     // each man's hearts are lost from the middle of the page outward
+    while (s.row.children.length < s.full) s.row.appendChild(document.createElement('i'));
+    while (s.row.children.length > s.full) s.row.lastChild.remove();
+    Array.prototype.forEach.call(s.row.children, function (pip, k) {
+      pip.classList.toggle('lost', s.side === 'left' ? k >= s.life : k < s.full - s.life);
     });
   }
   function settle() {                    // a man with nothing left is beaten; some seconds later both are let go
@@ -501,7 +526,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     over = true;
     clearTimeout(walker); clearTimeout(timer);
     died = !sides[held].life ? held : null;
-    tell(verdict(), died !== null);
+    if (sides[held].life) { risen = level < MORE + FAST; level = Math.min(level + 1, MORE + FAST); }    // a win: harder
+    else if (sides[1 - held].life) level = Math.max(level - 1, 0);                               // a loss: easier
+    tell(verdict(), true);
     duel.classList.add('over');
     // the three stand between the two, toward the beaten man, clear of the winner's lifted sword
     if (three) three.style.left = 50 + 5 * ((sides[0].life ? 1 : 0) - (sides[1].life ? 1 : 0)) + '%';
@@ -521,7 +548,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     sides.forEach(function (s, i) {
       if (s.steps > -BACK) { place(i, s.steps - 1); more = more || s.steps > -BACK; }
     });
-    if (more) backing = setTimeout(retreat, 200);
+    if (more) backing = setTimeout(retreat, 130);
   }
   // The beaten man wears every touch of the bout. Each was made on him in some other guard, so each goes
   // to the spot of the man as he now stands that is nearest where it fell.
