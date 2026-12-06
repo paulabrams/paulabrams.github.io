@@ -3,7 +3,7 @@
 <title>Playing with swords</title>
 <meta name="description" content="Primers on Achille Marozzo's two-handed sword, from the Opera Nova of 1536.">
 <style>
-:root { --ink:#2b2118; --paper:#f2e8d0; --red:#8c2f1e; --muted:#6b5a45; }
+:root { --ink:#2b2118; --paper:#f2e8d0; --red:#8c2f1e; --muted:#6b5a45; --blue:#2f66b3; }
 * { box-sizing: border-box; }
 body { margin:0; overflow-x:hidden; background:var(--paper); color:var(--ink);
   font-family: "EB Garamond", Garamond, Georgia, serif; font-size:19px; line-height:1.5; }
@@ -33,6 +33,11 @@ header { text-align:center; margin-bottom:40px; }
 .wounds i::after { content:""; position:absolute; left:92%; top:66%; width:30%; height:30%; border-radius:50%; background:inherit; }
 .wounds i.gone { opacity:0; }
 @keyframes blot { from { scale:.2; opacity:0; } }
+/* where one blade stops the other: a few small blue sparks fly out from the spot and are gone */
+.spark { position:absolute; width:0; height:0; pointer-events:none; }
+.spark i { position:absolute; left:0; top:-1.5px; width:.6em; width:1.9cqw; height:3px; border-radius:1.5px; background:var(--blue);
+  transform-origin:0 50%; animation: spark .55s ease-out forwards; }
+@keyframes spark { from { opacity:1; } 55% { opacity:1; } to { transform: translateX(230%) scaleX(.2); opacity:0; } }
 .guards { display:flex; justify-content:space-between; gap:1em; margin:.5em 0 0;
   font-style:italic; font-size:.8em; color:var(--muted); }
 .guards span { transition: opacity .3s ease-in-out; }
@@ -52,7 +57,7 @@ header { text-align:center; margin-bottom:40px; }
 @supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
   .duel img.left, .duel .wounds.left { translate: calc(var(--left, 0) * 3cqw); }
   .duel img.right, .duel .wounds.right { translate: calc(var(--right, 0) * -3cqw); } }
-@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i { animation:none; } }
 
 @font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
 /* the title as "OPERA NOVA" stands on Marozzo's title page: spaced capitals in an old printer's type, unevenly inked */
@@ -145,7 +150,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 (function () {
   var NAMES = {pdfa: "porta di ferro alta", pdfst: "porta di ferro stretta", pdfl: "porta di ferro larga", cla: "coda longa e alta", croce: "guardia di croce", faccia: "guardia di faccia", testa: "guardia di testa", intrare: "guardia d'intrare",
     // the rest of Marozzo's plates for this sword: only a visitor who has taken a swordsman over goes into these
-    megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate"};
+    megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate",
+    // not a plate of his: our figure for the guard the first assalto ends in. The winner of a bout goes into it
+    piede: "guardia di piede"};
   // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
   // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
   var RULES = {
@@ -174,7 +181,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
                faccia: 'cla', intrare: 'pdfl' };
   // The drills say nothing of the other plates, so each is answered as the guard above that it is most like.
   var LIKE = { megiaspada: 'cla', cpdf: 'pdfst', cpdfl: 'pdfl', cpdfa: 'pdfa', cls: 'cla', cld: 'testa', cll: 'pdfa',
-               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa' };
+               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa', piede: 'pdfa' };
 
   // The little game. A press on a swordsman takes him over. The arrow keys (or W A S D, or a finger
   // dragged across the picture) then take his guard up and down and walk him left and right. Up
@@ -186,12 +193,13 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
   // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
-  // himself: three of them running win the bout (Paul, 2026-12-06).
+  // himself: three of them running win the bout (Paul, 2026-12-06). The winner goes into guardia di
+  // piede, his point on the ground. Where a blade stops the other, blue sparks fly.
   // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
   // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
-  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate'];
-  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [500, 406, 236, 551]};
+  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate', 'piede'];
+  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [500, 406, 236, 551], piede: [580, 338, 579, 693]};
   var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
   var AWAY = ['cld', 'cll', 'inastate', 'testa'];
   var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
@@ -328,9 +336,9 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     return !!bodies && col >= 0 && col < COLS && row >= 0 && row < bodies.height &&
       bodies.data[4 * (row * bodies.width + ORDER.indexOf(guard) * COLS + col) + 3] > 127;
   }
-  // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture;
-  // nothing if the other's blade lies across it before that. The two pictures face each other, so a
-  // point x across in one is gap - x across in the other.
+  // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture
+  // (hit); or, if the other's blade lies across it before that, where the two blades meet (block). The
+  // two pictures face each other, so a point x across in one is gap - x across in the other.
   function touch(i) {
     var b = BLADES[sides[i].at], his = BLADES[sides[1 - i].at];
     var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps);
@@ -341,22 +349,45 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       var t = ((his[0] - ax) * ey - (his[1] - ay) * ex) / det, u = ((his[0] - ax) * dy - (his[1] - ay) * dx) / det;
       if (t >= 0 && t <= 1 && u >= 0 && u <= 1) parried = t;
     }
-    for (t = 0; t <= 1 && t < parried; t += 0.02) {
-      if (body(sides[1 - i].at, ax + t * dx, ay + t * dy)) return [ax + t * dx, ay + t * dy];
+    for (t = 0; t <= 1; t += 0.02) {
+      if (body(sides[1 - i].at, ax + t * dx, ay + t * dy)) {
+        return t < parried ? { hit: [ax + t * dx, ay + t * dy] } : { block: [ax + parried * dx, ay + parried * dy] };
+      }
     }
     return null;
   }
   // After every change of guard (by `mover`) or step (null): a blade that has just come to touch the
-  // other man, or touches him again in a new guard, leaves its mark and takes his hit points.
+  // other man, or touches him again in a new guard, leaves its mark and takes his hit points. A blade
+  // that has just been stopped by the other's, or is stopped again in a new guard of either, throws sparks.
   function judge(mover) {
     sides.forEach(function (s, i) {
-      var at = touch(i);
+      var met = touch(i) || {}, at = met.hit;
       if (at && (!s.touching || mover === i) && held !== null && !over && Date.now() - s.scored > APART) {
         blot(1 - i, at);
         score(i);
       }
+      if (met.block && (!s.stopped || mover !== null) && !over) spark(1 - i, met.block);
       s.touching = !!at;
+      s.stopped = !!met.block;
     });
+  }
+  // `at` is in swordsman i's picture, which may have walked; the sparks go on top of both men.
+  var sparked = 0;
+  function spark(i, at) {
+    if (Date.now() - sparked < 150) return;          // both blades are stopped at the one spot
+    sparked = Date.now();
+    var x = (at[0] - BEHIND) / WIDE + STEP * sides[i].steps, burst = document.createElement('b');
+    burst.className = 'spark';
+    burst.style.left = (i ? 1 - x : x) * 100 + '%';
+    burst.style.top = at[1] / PIC[1] * 100 + '%';
+    for (var k = 0, spin = Math.random() * 360; k < 8; k++) {
+      var ray = document.createElement('i');
+      ray.style.rotate = Math.round(spin + k * 45 + Math.random() * 26) + 'deg';
+      ray.style.scale = (0.6 + Math.random() * 0.7).toFixed(2);
+      burst.appendChild(ray);
+    }
+    duel.insertBefore(burst, sides[0].button);
+    setTimeout(function () { burst.remove(); }, 580);
   }
   function score(i) {
     var s = sides[i], o = sides[1 - i];
@@ -388,11 +419,12 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     if (sides[0].life && sides[1].life) return;
     over = true;
     clearTimeout(walker); clearTimeout(timer);
-    sides.forEach(function (s) {
+    sides.forEach(function (s, i) {
       clearTimeout(s.due);
       s.due = null;
       s.name.textContent = caption(s);
       if (!s.life) s.imgs[s.at].classList.add('beaten');
+      else { show(i, 'piede'); place(i, Math.min(s.steps, 0)); }    // the winner stands back, his point on the ground
     });
     ending = setTimeout(function () { hold(null); }, 3200);
   }
