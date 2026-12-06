@@ -37,11 +37,20 @@ header { text-align:center; margin-bottom:40px; }
 .guards span { transition: opacity .3s ease-in-out; }
 .guards span.off { opacity:0; }
 .guards span.mine { color:var(--red); }      /* the swordsman a visitor has taken over */
+/* each man's six hit points, shown while somebody plays: a red blot each, an empty ring once it is lost */
+.points { display:flex; justify-content:space-between; height:.7em; margin:.4em 0 0; font-size:.8em;
+  opacity:0; transition: opacity .3s ease-in-out; }
+.points.on { opacity:1; }
+.points span { display:flex; gap:.3em; }
+.points i { width:.7em; height:.7em; background:var(--red); border:1px solid var(--red);
+  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; transition: background-color .3s ease-in, border-color .3s ease-in; }
+.points i.lost { background:none; border-color:var(--muted); opacity:.55; }
+.duel img.beaten.on { opacity:.3; }          /* the man who has no hit points left */
 /* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
 @supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
   .duel img.left, .duel .wounds.left { translate: calc(var(--left, 0) * 3cqw); }
   .duel img.right, .duel .wounds.right { translate: calc(var(--right, 0) * -3cqw); } }
-@media (prefers-reduced-motion: reduce) { .duel img, .guards span { transition:none; } .wounds i { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i { animation:none; } }
 
 @font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
 /* the title as "OPERA NOVA" stands on Marozzo's title page: spaced capitals in an old printer's type, unevenly inked */
@@ -107,6 +116,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 <button class="right" type="button" aria-label="The right-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 </div>
 <p class="guards" aria-hidden="true"><span class="left">porta di ferro alta</span><span class="right">porta di ferro alta</span></p>
+<p class="points" aria-hidden="true"><span class="left"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="right"><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
 
 <section class="shelf-block">
 <p class="shelf"><span>Achille Marozzo, <i>Opera Nova</i> (Modena, 1536) · the two-handed sword</span></p>
@@ -165,6 +175,10 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // away. The space bar (or a second tap on him) changes sets. The other man comes in and goes
   // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
   // both ways, unless the other's blade lies across it on the way: so the guard matters.
+  // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
+  // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
+  // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
+  // himself: three of them running win the bout (Paul, 2026-12-06).
   // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
   // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
@@ -175,11 +189,14 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var PIC = [787, 776], COLS = 99, CELL = 8;
   var SPAN = PIC[1] * 2380 / 1410;                  // the two men's outer edges apart, in the picture's pixels
   var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of SPAN); steps back from his mark; steps in between the two
+  var LIFE = 6, AFTER = 500, APART = 900;           // hit points; a double's time, and the least time between one man's touches (ms)
+  var points = document.querySelector('.points');
   var duel = document.querySelector('.duel');
 
   var sides = ['left', 'right'].map(function (side) {
     var s = { at: 'pdfa', side: side, steps: 0, imgs: {}, name: document.querySelector('.guards .' + side),
               button: document.querySelector('.duel button.' + side), wounds: document.querySelector('.wounds.' + side),
+              life: LIFE, streak: 0, due: null, scored: 0, pips: document.querySelectorAll('.points .' + side + ' i'),
               who: side === 'left' ? 'The left-hand swordsman' : 'The right-hand swordsman' };
     Array.prototype.forEach.call(document.querySelectorAll('.duel img.' + side), function (img) {
       s.imgs[img.getAttribute('data-guard')] = img;
@@ -209,19 +226,22 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     s.at = guard;
     label(i);
     s.name.classList.add('off');
-    setTimeout(function () { s.name.textContent = NAMES[s.at]; s.name.classList.remove('off'); }, 300);
+    setTimeout(function () { s.name.textContent = caption(s); s.name.classList.remove('off'); }, 300);
     judge(i);
+  }
+  function caption(s) {                  // under each man: his guard, or how the bout ended
+    return !over ? NAMES[s.at] : s.life ? 'wins the bout' : 'is beaten';
   }
   function label(i) {
     var s = sides[i];
     s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (held === i ?
-      'He is yours: up and down change his guard, left and right walk him, the space bar turns his point away or back. ' +
-      'Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
+      'He is yours, with ' + s.life + ' of ' + LIFE + ' hit points: up and down change his guard, left and right walk him, ' +
+      'the space bar turns his point away or back. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
   // held: the swordsman the visitor has taken over. He moves only as he is told, and the other goes on
   // answering his guards and walks in and out (prowl). Let go, they walk back to their marks.
-  var turn = 0, timer = null, last = null, held = null;
+  var turn = 0, timer = null, last = null, held = null, over = false, ending = null;
   var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function wait(ms) {
     clearTimeout(timer);
@@ -239,7 +259,17 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     var was = held;
     held = i;
     clearTimeout(walker);
+    clearTimeout(ending);
     duel.classList.toggle('playing', i !== null);
+    points.classList.toggle('on', i !== null);
+    var ended = over;
+    over = false;
+    sides.forEach(function (s) {          // a new bout: both whole again
+      clearTimeout(s.due);
+      s.life = LIFE; s.streak = 0; s.due = null; s.scored = 0;
+      pips(s);
+      if (ended) { s.name.textContent = caption(s); s.imgs[s.at].classList.remove('beaten'); }
+    });
     if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
     if (i !== null) {
       sides[i].name.classList.add('mine'); label(i);
@@ -307,13 +337,54 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     return null;
   }
   // After every change of guard (by `mover`) or step (null): a blade that has just come to touch the
-  // other man, or touches him again in a new guard, leaves its mark.
+  // other man, or touches him again in a new guard, leaves its mark and takes his hit points.
   function judge(mover) {
     sides.forEach(function (s, i) {
       var at = touch(i);
-      if (at && (!s.touching || mover === i)) blot(1 - i, at);
+      if (at && (!s.touching || mover === i) && held !== null && !over && Date.now() - s.scored > APART) {
+        blot(1 - i, at);
+        score(i);
+      }
       s.touching = !!at;
     });
+  }
+  function score(i) {
+    var s = sides[i], o = sides[1 - i];
+    s.scored = Date.now();
+    if (o.due) {                         // he touched me a moment ago: a double, one each, and both begin again
+      clearTimeout(o.due);
+      o.due = null;
+      s.streak = o.streak = 0;
+      hurt(s, 1); hurt(o, 1);
+      settle();
+    } else s.due = setTimeout(function () {    // nothing came back: a clean touch, worth one more than his last
+      s.due = null;
+      o.streak = 0;
+      hurt(o, ++s.streak);
+      settle();
+    }, AFTER);
+  }
+  function hurt(s, by) {
+    s.life = Math.max(s.life - by, 0);
+    pips(s);
+    label(sides.indexOf(s));
+  }
+  function pips(s) {                     // each man's are lost from the middle of the page outward
+    Array.prototype.forEach.call(s.pips, function (pip, k) {
+      pip.classList.toggle('lost', s.side === 'left' ? k >= s.life : k < LIFE - s.life);
+    });
+  }
+  function settle() {                    // a man with nothing left is beaten; a moment later both are let go
+    if (sides[0].life && sides[1].life) return;
+    over = true;
+    clearTimeout(walker); clearTimeout(timer);
+    sides.forEach(function (s) {
+      clearTimeout(s.due);
+      s.due = null;
+      s.name.textContent = caption(s);
+      if (!s.life) s.imgs[s.at].classList.add('beaten');
+    });
+    ending = setTimeout(function () { hold(null); }, 3200);
   }
   function blot(i, at) {
     var mark = document.createElement('i');
@@ -327,18 +398,20 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 
   // What the visitor's swordsman can be told to do.
   function rung(up) {                    // the next guard up (1) or down (-1) in his set, and round again
+    if (over) return;
     var s = sides[held], set = POINT.indexOf(s.at) < 0 ? AWAY : POINT;
     var guard = set[(set.indexOf(s.at) + up + set.length) % set.length];
     if (guard !== s.at) { show(held, guard); wait(1100); }
   }
   function flip() {                      // the guard of the other set with the hands nearest where they are
+    if (over) return;
     var s = sides[held], set = POINT.indexOf(s.at) < 0 ? POINT : AWAY, y = BLADES[s.at][1];
     show(held, set.reduce(function (a, b) { return Math.abs(BLADES[b][1] - y) < Math.abs(BLADES[a][1] - y) ? b : a; }));
     wait(1100);
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
     var to = sides[held].steps + (held === 0 ? right : -right);    // counted toward the other man
-    if (to >= -BACK && to + sides[1 - held].steps <= REACH) place(held, to);
+    if (!over && to >= -BACK && to + sides[1 - held].steps <= REACH) place(held, to);
   }
 
   var finger = null, touched = 0;        // a finger down on the picture, and when one last came off it
