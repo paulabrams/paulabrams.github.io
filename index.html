@@ -161,7 +161,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 <script>
 (function () {
   var NAMES = {pdfa: "porta di ferro alta", pdfst: "porta di ferro stretta", pdfl: "porta di ferro larga", cla: "coda longa e alta", croce: "guardia di croce", faccia: "guardia di faccia", testa: "guardia di testa", intrare: "guardia d'intrare",
-    // the rest of Marozzo's plates for this sword: only a visitor who has taken a swordsman over goes into these
+    // the rest of Marozzo's plates for this sword. The drills do not use them; the two go into them all the same (see kin)
     megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate",
     // not a plate of his: our figure for the guard the first assalto ends in. The winner of a bout goes into it
     piede: "guardia di piede"};
@@ -202,7 +202,8 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // whose point is turned away; and round again. So more presses down, past the lowest, bring the
   // guards with the point away (Paul, 2026-12-06). The space bar (or a second tap on him) parries:
   // it takes his sword straight to guardia di faccia, or if that would not stop the other's blade
-  // to a guard that does; pressed again there, back to the guard he left. The other man comes in and goes
+  // to a guard that does; pressed again there, it opens him in coda longa e distesa, so that the space
+  // bar alone keeps nobody safe (Paul, 2026-12-06). The other man comes in and goes
   // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
   // both ways, unless the two blades are touching anywhere along their length: so the guard matters.
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
@@ -223,7 +224,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
   var AWAY = ['cld', 'cll', 'testa'];
   var RING = POINT.concat(AWAY.slice().reverse());  // up in front, over the head, down behind, and round
-  var COVER = 'faccia';                             // the guard the space bar goes to first
+  var COVER = 'faccia', OPEN = 'cld';               // the guard the space bar goes to first, and the one it goes to from there
   var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
   var WIDE = PIC[1] * 2380 / 1440;                  // how wide the two stand together, in the picture's pixels
   var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
@@ -287,7 +288,17 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     }
   }
   function move(i) {
-    show(i, next(sides[i].at, sides[1 - i].at, last === i ? sides[i].was : null));
+    var guard = next(sides[i].at, sides[1 - i].at, last === i ? sides[i].was : null);
+    show(i, held === null ? kin(guard, sides[i]) : guard);
+  }
+  // Left to themselves the two show every plate (Paul, 2026-12-06: "the automatic animation outside the
+  // game is missing many of the plates, e.g. distesa"): in place of the guard the drills give, as often as
+  // not one of the plates that is answered like it (LIKE), once its picture has come.
+  function kin(guard, s) {
+    var all = [guard].concat(RING.filter(function (k) {
+      return LIKE[k] === guard && k !== s.at && s.imgs[k] && s.imgs[k].complete && s.imgs[k].naturalWidth;
+    }));
+    return all[Math.floor(Math.random() * all.length)];
   }
   function show(i, guard) {
     var s = sides[i];
@@ -366,10 +377,11 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     } else if (was !== null) place(1 - was, 0);
     wait(1700);
   }
-  // The guards the two do not go through by themselves get their pictures once somebody plays.
+  // The plates that are not in the page as it comes get their pictures once it has loaded, or when
+  // somebody plays if that is sooner. (Guardia di piede has no use now, so its picture is not fetched.)
   function rest(s) {
     ORDER.forEach(function (key) {
-      if (s.imgs[key]) return;
+      if (s.imgs[key] || key === 'piede') return;
       var img = s.imgs[key] = new Image(PIC[0], PIC[1]);
       img.className = s.side; img.alt = ''; img.src = 'guard-' + key + '.png';
       duel.insertBefore(img, s.button);
@@ -542,12 +554,11 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   function rung(up) {                    // the next guard up (1) or down (-1), and round again
     if (over) return;
     var s = sides[held], guard = RING[(RING.indexOf(s.at) + up + RING.length) % RING.length];
-    s.left = null;
     if (guard !== s.at) { show(held, guard); wait(1100); }
   }
   // A parry: guardia di faccia if the other's blade does not get past it as the two stand, or else the guard
   // nearest it in the hands' height that stops his blade, or failing that one his blade does not reach.
-  // Pressed again where it has already brought him, it takes him back to the guard he left.
+  // Pressed when he is already in that guard, it takes his sword away behind him instead (OPEN).
   function parry() {
     if (over) return;
     var s = sides[held], his = sides[1 - held].at, high = BLADES[COVER][1];
@@ -555,7 +566,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     function near(a, b) { return Math.abs(BLADES[b][1] - high) < Math.abs(BLADES[a][1] - high) ? b : a; }
     var stop = POINT.filter(function (g) { return safe(g) === 2; }), out = POINT.filter(function (g) { return safe(g) === 1; });
     var guard = safe(COVER) || !(stop.length || out.length) ? COVER : (stop.length ? stop : out).reduce(near);
-    if (guard === s.at) { guard = s.left || s.at; s.left = null; } else if (!s.left) s.left = s.at;
+    if (guard === s.at) guard = OPEN;
     if (guard !== s.at) { show(held, guard); wait(1100); }
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
@@ -607,6 +618,10 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     setTimeout(function () { finger = null; }, 0);     // after the press that may follow
   });
   wait(1700);
+  if (!still) {
+    if (document.readyState === 'complete') sides.forEach(rest);
+    else window.addEventListener('load', function () { sides.forEach(rest); });
+  }
 })();
 </script>
 </body></html>
