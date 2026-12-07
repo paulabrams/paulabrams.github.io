@@ -276,15 +276,19 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     var hearts = Math.min(Math.ceil(at / 2), MORE);
     return { hearts: hearts, pace: Math.pow(QUICK, Math.min(at - hearts, FAST)) };
   }
-  // What the three men say when a bout is over: the hit points each has left, the visitor's first, and a word
-  // (Paul, 2026-12-06: "you need more practice", "good job not dying", "you should get that looked at").
+  // What the three men say when a bout is over: the score that matters to the visitor, and a word. A visitor
+  // who wins is told how many hits he took, one who loses how many he landed (Paul, 2026-12-06: "you should
+  // say the actual score ... such as 'you took 4 hits, you should get that looked at'"; and, of the words,
+  // "you need more practice", "good job not dying"). A hit here is a hit point lost.
   var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   function verdict() {
-    var me = sides[held].life, he = sides[1 - held].life, score = COUNT[me] + ' to ' + COUNT[he] + '. ';
-    score = score.charAt(0).toUpperCase() + score.slice(1);
-    if (!me && !he) return score + 'Nobody wins a double.';
-    if (me) return score + (me === sides[held].full ? 'Not a mark on you.' : me > 3 ? 'Good job not dying.' : me > 1 ? 'You should get that looked at.' : 'You should sit down.');
-    return score + (he === sides[1 - held].full ? 'You need more practice.' : he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
+    var mine = sides[held], his = sides[1 - held], me = mine.life, he = his.life;
+    function hits(n) { return n + (n === 1 ? ' hit' : ' hits'); }
+    if (!me && !he) return 'Nobody wins a double.';
+    if (me === mine.full) return 'Not a mark on you.';
+    if (me) return 'You took ' + hits(mine.full - me) + '. ' + (me > 3 ? 'Good job not dying.' : me > 1 ? 'You should get that looked at.' : 'You should sit down.');
+    if (he === his.full) return 'You landed no hits. You need more practice.';
+    return 'You landed ' + hits(his.full - he) + '. ' + (he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
   }
   var duel = document.querySelector('.duel');
   // How many steps back from his mark a man may go (Paul, 2026-12-06: "widen the area the fencers can move
