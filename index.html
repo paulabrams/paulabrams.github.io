@@ -66,7 +66,7 @@ header { text-align:center; margin-bottom:40px; }
 .say { min-height:1.5em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
 .say > * { animation: say .5s ease-in; }
 .say small { font-size:.85em; font-style:normal; letter-spacing:.04em; margin-left:.5em; }
-.say button { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; margin-left:.4em; cursor:pointer;
+.say button, .say a { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; margin-left:.4em; cursor:pointer;
   text-decoration:underline; text-underline-offset:.18em; }
 @keyframes say { from { opacity:0; } }
 /* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
@@ -260,8 +260,19 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     ['First you must go to find your enemy.', 'in prima l’è di bisogno che tu vadi attrovare el tuo nimico'],
     ['For fear of it he opens himself.', 'per paura lui de la ponta ditta se largarà']];
   var say = document.querySelector('.say'), said = 0, died = null;    // died: the swordsman the visitor last lost with
+  // A visitor who has won a bout is shown the way to the long game, on a page of its own (Paul, 2026-12-06:
+  // "add a new full page for the game. let me go there after I win a bout"): after the verdict, and from
+  // then on whenever the line has nothing else to say. The browser remembers the win.
+  var door = false;
+  try { door = !!localStorage.getItem('won'); } catch (e) { }
+  function longGame() {
+    var a = say.appendChild(document.createElement('a'));
+    a.href = 'game';
+    a.textContent = 'The long game';
+  }
   function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true to add a press to play again
     say.textContent = '';
+    if (!text && door && held === null) longGame();
     if (!text) return;
     var line = say.appendChild(document.createElement('span'));
     line.textContent = typeof more === 'string' ? '“' + text + '”' : text;
@@ -274,6 +285,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     again.type = 'button';
     again.textContent = died === null ? 'Another bout?' : 'Try again?';
     again.addEventListener('click', function (e) { e.stopPropagation(); hold(who); });
+    if (door) longGame();
   }
   // How hard the other man is: level goes up with each bout the visitor wins and down with each he loses.
   var level = 0, risen = false, quick = 1;
@@ -550,6 +562,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     clearTimeout(walker); clearTimeout(timer);
     died = !sides[held].life ? held : null;
     if (sides[held].life) { risen = level < MORE + FAST; level = Math.min(level + 1, MORE + FAST); }    // a win: harder
+    if (sides[held].life && !door) { door = true; try { localStorage.setItem('won', '1'); } catch (e) { } }
     else if (sides[1 - held].life) level = Math.max(level - 1, 0);                               // a loss: easier
     tell(verdict(), true);
     duel.classList.add('over');
@@ -680,6 +693,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     touched = Date.now();
     setTimeout(function () { finger = null; }, 0);     // after the press that may follow
   });
+  tell('');
   wait(1700);
   if (!still) {
     if (document.readyState === 'complete') sides.forEach(rest);
