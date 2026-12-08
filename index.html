@@ -313,15 +313,43 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   // who wins is told how many hits he took, one who loses how many he landed (Paul, 2026-12-06: "you should
   // say the actual score ... such as 'you took 4 hits, you should get that looked at'"; and, of the words,
   // "you need more practice", "good job not dying"). A hit here is a hit point lost.
+  // Each kind of ending has several words (Paul, 2026-12-07: "Add even more pithy statements from the three
+  // judges. It's hilarious."), and the three do not say the same one twice running. The first in each list is
+  // the one they had before; the rest are not Paul's.
+  var WORDS = {
+    both: ['Nobody wins a double.', 'You killed each other. Well done, both.', 'Two funerals. No winner.', 'You got him. He got you. We go home.',
+      'A draw, of the worst kind.', 'Both dead. We find for the surgeon.'],
+    clean: ['Not a mark on you.', 'Untouched. We are suspicious.', 'Not a scratch. Show-off.', 'Clean. Was he even trying?',
+      'Nothing to stitch. The surgeon is disappointed.', 'Flawless. Do not let it go to your head.'],
+    well: ['Good job not dying.', 'You will live.', 'Barely worth a bandage.', 'Walk it off.', 'We have seen worse.', 'It adds character.',
+      'Nothing a clean shirt will not fix.'],
+    hurt: ['You should get that looked at.', 'A win is a win.', 'That will leave a mark.', 'Messy, but it counts.', 'Most of you is still here.',
+      'You won. Your doublet did not.', 'Winning should hurt less than that.'],
+    barely: ['You should sit down.', 'Somebody fetch a surgeon.', 'Do not stand up too quickly.', 'One more and we would be talking to him.',
+      'We will call that a win. Lie down.', 'Try bleeding less.', 'You won. Tell your face.'],
+    none: ['You need more practice.', 'He thanks you for the exercise.', 'Were you holding the right end?', 'He did not notice you were there.',
+      'The point goes in the other man.', 'Have you thought of the lute?', 'On the bright side, he is well rested.'],
+    few: ['Mind your guard next time.', 'It is a start.', 'He barely noticed.', 'He will be fine. You, less so.',
+      'Keep the sword between you and him.', 'He has had worse from his barber.'],
+    some: ['You made him work for it.', 'He will remember you.', 'A good fight, apart from the ending.', 'Not bad, for a dead man.',
+      'He is sweating, at least.', 'You lost, but he is limping.'],
+    close: ['So close.', 'One more would have done it.', 'He was nearly as dead as you.', 'Agonising. Mostly for you.',
+      'We almost had to change the verdict.', 'He is not sure he won either.'] };
+  function word(kind) {                  // one of them, and not the one this ending had last time
+    var lines = WORDS[kind], n = Math.floor(Math.random() * (lines.was === undefined ? lines.length : lines.length - 1));
+    if (n >= lines.was) n++;
+    lines.was = n;
+    return lines[n];
+  }
   var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   function verdict() {
     var mine = sides[held], his = sides[1 - held], me = mine.life, he = his.life;
     function hits(n) { return n + (n === 1 ? ' hit' : ' hits'); }
-    if (!me && !he) return 'Nobody wins a double.';
-    if (me === mine.full) return 'Not a mark on you.';
-    if (me) return 'You took ' + hits(mine.full - me) + '. ' + (me > 3 ? 'Good job not dying.' : me > 1 ? 'You should get that looked at.' : 'You should sit down.');
-    if (he === his.full) return 'You landed no hits. You need more practice.';
-    return 'You landed ' + hits(his.full - he) + '. ' + (he > 3 ? 'Mind your guard next time.' : he > 1 ? 'You made him work for it.' : 'So close.');
+    if (!me && !he) return word('both');
+    if (me === mine.full) return word('clean');
+    if (me) return 'You took ' + hits(mine.full - me) + '. ' + word(me > 3 ? 'well' : me > 1 ? 'hurt' : 'barely');
+    if (he === his.full) return 'You landed no hits. ' + word('none');
+    return 'You landed ' + hits(his.full - he) + '. ' + word(he > 3 ? 'few' : he > 1 ? 'some' : 'close');
   }
   var duel = document.querySelector('.duel');
   // How many steps back from his mark a man may go (Paul, 2026-12-06: "widen the area the fencers can move
