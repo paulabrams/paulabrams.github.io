@@ -480,8 +480,9 @@ Press Escape to switch sides.</p>
     if (held === null) return;
     var i = 1 - held, s = sides[i], most = REACH - sides[held].steps;
     goal = Math.min(goal, most);
+    if (s.steps < goal && !closer(i)) goal = s.steps;      // the swords stop him: he stands, and thinks again
     if (s.steps !== goal) {
-      place(i, s.steps + (goal > s.steps ? 1 : -1));
+      if (s.steps > goal) place(i, s.steps - 1);
       walker = setTimeout(prowl, 240 * quick);
     } else {
       var least = Math.max(-room(), most - REACH - 2 * BACK);
@@ -509,9 +510,15 @@ Press Escape to switch sides.</p>
   // other's blade does not score. The two pictures face each other, so a point x across in one is gap - x
   // across in the other. `mine` and `theirs` ask it of guards other than the ones the two are in.
   function touch(i, mine, theirs) {
+    var all = reach(i, mine, theirs);
+    return !all.hit ? null : all.met ? { block: all.met } : { hit: all.hit };
+  }
+  // The same, both answers at once: where my blade is on him (hit) and where the two blades touch (met), as the
+  // two stand or `nearer` steps closer than that.
+  function reach(i, mine, theirs, nearer) {
     theirs = theirs || sides[1 - i].at;
     var b = BLADES[mine || sides[i].at], his = BLADES[theirs];
-    var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps);
+    var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps + (nearer || 0));
     var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
     var ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;   // his blade: his cross + u e
     var hit = null, met = null, least = PARRY;
@@ -522,7 +529,28 @@ Press Escape to switch sides.</p>
       if (apart <= least) { least = apart; met = [(x + px) / 2, (y + py) / 2]; }
       if (!hit && body(theirs, x, y)) hit = [x, y];
     }
-    return !hit ? null : met ? { block: met } : { hit: hit };
+    return { hit: hit, met: met };
+  }
+  // Swords that touch hold the two men apart (Paul, 2026-12-07: "the sword parry should stop the figures from
+  // getting closer together when the swords are in contact. Instead of letting the swords slide past each other
+  // like it is now, it should stop"). Neither man can step in while the blades touch, nor take a step that would
+  // carry one blade through the other without their meeting at its end. Before this a blade that had been stopped
+  // went on to its man as soon as either stepped in, in 79 of the 198 pairs of guards in which it reaches him.
+  // A step back, or a change of guard by either, frees them. bound() is where they touch, in the right-hand
+  // man's picture, or null if a step in is free.
+  function bound() {
+    var now = reach(0).met;
+    if (now || reach(0, null, null, 1).met) return now;         // touching; or the step ends with them touching
+    for (var part = 0.25; part < 1; part += 0.25) {
+      var through = reach(0, null, null, part).met;
+      if (through) return through;
+    }
+    return null;
+  }
+  function closer(i) {                   // swordsman i takes a step in, if the swords let him
+    var at = bound();
+    if (at) spark(1, at); else place(i, sides[i].steps + 1);
+    return !at;
   }
   // After every change of guard (by `mover`) or step (null): a blade that has just come to touch the
   // other man, or touches him again in a new guard, leaves its mark and takes his hit points. A blade
@@ -687,7 +715,8 @@ Press Escape to switch sides.</p>
   }
   function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
     var to = sides[held].steps + (held === 0 ? right : -right);    // counted toward the other man
-    if (!over && to >= -room() && to + sides[1 - held].steps <= REACH) place(held, to);
+    if (over || to < -room() || to + sides[1 - held].steps > REACH) return;
+    if (to > sides[held].steps) closer(held); else place(held, to);
   }
 
   // The mouse map (Paul, 2026-12-06: "could we use the mouse?"; "the map can be useful as a guide below the game").
