@@ -63,6 +63,8 @@ header .title { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, seri
 .points { display:flex; justify-content:space-between; height:1em; margin:.4em 0 0; font-size:.8em;
   opacity:0; transition: opacity .3s ease-in-out; }
 .points.on { opacity:1; }
+.points span.last i:not(.lost) { animation: last .8s ease-in-out infinite; }   /* a man's one heart left */
+@keyframes last { 50% { opacity:.15; } }
 .points span { display:flex; gap:.22em; filter:url(#pressed); }
 .points i { width:1.1em; height:1em; background:var(--red); transition: background-color .3s ease-in, opacity .3s ease-in;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -90,7 +92,7 @@ header .title { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, seri
 @supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
   .duel img.left, .duel .wounds.left { translate: calc(var(--left, 0) * 3cqw); }
   .duel img.right, .duel .wounds.right { translate: calc(var(--right, 0) * -3cqw); } }
-@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i, .say > *, .ruling > * { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i, .say > *, .ruling > *, .points span.last i { animation:none; } }
 
 @font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
 /* under the game: how to play it. The keys, then the mouse map: a picture of every guard, set out as the pointer finds
@@ -358,8 +360,37 @@ Press Escape to switch sides.</p>
     }
   }
   function move(i) {
+    if (held !== null && i !== held && !over && Math.random() < FEINT && feint(i)) return;
     var guard = next(sides[i].at, sides[1 - i].at, last === i ? sides[i].was : null);
     show(i, held === null ? kin(guard, sides[i]) : guard);
+  }
+  // The other man feints (Paul, 2026-12-07: "Can you make the enemy a little more intelligent, such as feinting
+  // and then switching guards?"). FEINT of his moves, when some guard would put his blade on the visitor's man
+  // as the two stand, he takes one of those: a threat that lands like any blow if it is not answered. If the
+  // visitor answers it, then BEAT after he took it he goes to another guard that gets past the sword where it
+  // now is, the one whose point is farthest in height from the first. If nothing gets past, he leaves it there.
+  var FEINT = 0.3, BEAT = 450, WARY = 0.7, feinting = null;
+  function openings(i) {                 // the guards in which swordsman i's blade would land on the other man now
+    return POINT.filter(function (g) {
+      var all = reach(i, g);
+      return g !== sides[i].at && all.hit && !all.met;
+    });
+  }
+  function feint(i) {
+    var first = openings(i), him = sides[1 - i], stood = him.at, mark = him.steps;
+    if (!first.length) return false;
+    var threat = first[Math.floor(Math.random() * first.length)];
+    show(i, threat);
+    clearTimeout(feinting);
+    feinting = setTimeout(function () {
+      if (held === null || over || sides[i].at !== threat) return;
+      if (him.at === stood && him.steps === mark) return;      // not answered: the threat was the blow
+      var past = openings(i);
+      if (!past.length) return;
+      function far(g) { return Math.abs(BLADES[g][3] - BLADES[threat][3]); }
+      show(i, past.reduce(function (a, b) { return far(b) > far(a) ? b : a; }));
+    }, BEAT);
+    return true;
   }
   // Left to themselves the two show every plate (Paul, 2026-12-06: "the automatic animation outside the
   // game is missing many of the plates, e.g. distesa"): in place of the guard the drills give, as often as
@@ -423,6 +454,7 @@ Press Escape to switch sides.</p>
     clearTimeout(walker);
     clearTimeout(ending);
     clearTimeout(backing);
+    clearTimeout(feinting);
     duel.classList.toggle('playing', i !== null);
     duel.classList.remove('over');
     points.classList.toggle('on', i !== null);
@@ -480,6 +512,10 @@ Press Escape to switch sides.</p>
     if (held === null) return;
     var i = 1 - held, s = sides[i], most = REACH - sides[held].steps;
     goal = Math.min(goal, most);
+    // WARY of the time he will not take the step that would put him on the visitor's blade (before this he walked
+    // onto a point that was only held out, and a visitor who stood still in porta di ferro alta won the bout).
+    var onto = reach(held, null, null, 1);
+    if (s.steps < goal && onto.hit && !onto.met && Math.random() < WARY) goal = s.steps;
     if (s.steps < goal && !closer(i)) goal = s.steps;      // the swords stop him: he stands, and thinks again
     if (s.steps !== goal) {
       if (s.steps > goal) place(i, s.steps - 1);
@@ -621,10 +657,14 @@ Press Escape to switch sides.</p>
     Array.prototype.forEach.call(s.row.children, function (pip, k) {
       pip.classList.toggle('lost', s.side === 'left' ? k >= s.life : k < s.full - s.life);
     });
+    // A man down to one heart: it flashes until the bout is over (Paul, 2026-12-07: "Went down to the single
+    // heart, then make that heart flash").
+    s.row.classList.toggle('last', s.life === 1 && held !== null && !over);
   }
   function settle() {                    // a man with nothing left is beaten; some seconds later both are let go
     if (sides[0].life && sides[1].life) return;
     over = true;
+    sides.forEach(function (s) { pips(s); });
     clearTimeout(walker); clearTimeout(timer);
     died = !sides[held].life ? held : null;
     if (sides[held].life) { risen = level < MORE + FAST; level = Math.min(level + 1, MORE + FAST); }    // a win: harder
