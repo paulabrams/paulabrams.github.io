@@ -73,14 +73,16 @@ header .title { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, seri
 .duel img.judges { left:50%; bottom:14%; height:68%; transform:translateX(-50%); transition: opacity .6s ease-in-out; }
 .duel.over img.judges { opacity:1; transition-delay:1s; }      /* once the two have backed away */
 .wounds i.kept { animation:none; }           /* the beaten man's blots, which stay on him */
-/* the verdict stands in the picture, under the three men, while they are there (Paul, 2026-12-06: "bring these words
-   a little up, more, so that it's more clear that it's from the three guys"). On a narrow screen it stays below */
-.duel .ruling { position:absolute; left:50%; top:86%; width:46%; margin:0; transform:translateX(-50%); text-align:center;
-  font-size:.9em; line-height:1.3; font-style:italic; pointer-events:none;
-  text-shadow: 0 0 3px var(--paper), 0 0 6px var(--paper), 0 0 10px var(--paper), 0 0 14px var(--paper); }
+/* the verdict stands on the line of the two men's names, between them, while the three are there (Paul, 2026-12-08:
+   "the judge lines might look better if they were on the same line as the stance names"; before that it stood in
+   the picture, under the three). On a narrow screen it is below, in the line to the visitor */
+.guards { position:relative; }
+.guards .ruling { position:absolute; left:50%; top:0; width:calc(100% - 13.5em); max-width:none;      /* clear of "wins the bout" on either side */
+  transform:translateX(-50%); text-align:center;
+  color:var(--ink); pointer-events:none; }
 .ruling > * { animation: say .6s ease-in 1.1s backwards; }
-.duel .ruling button, .ruling a { position:static; width:auto; pointer-events:auto; font:inherit; color:var(--red); background:none; border:0;
-  padding:0 .3em; margin-left:.4em; cursor:pointer; text-decoration:underline; text-underline-offset:.18em; text-shadow:inherit; }
+.ruling button, .ruling a { pointer-events:auto; font:inherit; color:var(--red); background:none; border:0;
+  padding:0 .3em; margin-left:.4em; cursor:pointer; text-decoration:underline; text-underline-offset:.18em; }
 /* a line to the visitor who plays: a word of Marozzo's on his enemy, and what to say to one who has lost */
 .say { min-height:1.5em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
 .say > * { animation: say .5s ease-in; }
@@ -170,9 +172,8 @@ footer { margin-top:80px; color:var(--muted); font-size:.85em; text-align:center
 <img class="right" src="guard-intrare.png" alt="" width="985" height="792" data-guard="intrare">
 <button class="left" type="button" aria-label="The left-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
 <button class="right" type="button" aria-label="The right-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
-<p class="ruling" aria-live="polite"></p>
 </div>
-<p class="guards" aria-hidden="true"><span class="left">porta di ferro alta</span><span class="right">porta di ferro alta</span></p>
+<p class="guards"><span class="left" aria-hidden="true">porta di ferro alta</span><span class="ruling" aria-live="polite"></span><span class="right" aria-hidden="true">porta di ferro alta</span></p>
 <p class="points" aria-hidden="true"><span class="left"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="right"><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
 <p class="say" aria-live="polite"></p>
 
@@ -463,8 +464,8 @@ Press Escape to switch sides.</p>
   var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
   var say = document.querySelector('.say'), died = null;    // died: the swordsman the visitor last lost with
-  // The verdict (more === true) is written in the picture under the three men while the bout's end is shown, and
-  // under the picture once they have gone, or on a screen too narrow for it.
+  // The verdict (more === true) is written between the two men's names while the bout's end is shown, and
+  // in the line under them once the three have gone, or where the row has not room for it.
   var ruling = document.querySelector('.ruling'), ruled = '', roomy = window.matchMedia('(min-width: 600px)');
   function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true to add a press to play again
     say.textContent = ruling.textContent = '';
@@ -483,6 +484,8 @@ Press Escape to switch sides.</p>
     again.type = 'button';
     again.textContent = died === null ? 'Another bout?' : 'Try again?';
     again.addEventListener('click', function (e) { e.stopPropagation(); hold(who); });
+    // more than two lines of it between the names: the verdict goes below, as on a narrow screen
+    if (at === ruling && ruling.offsetHeight > 2.5 * again.offsetHeight) while (ruling.firstChild) say.appendChild(ruling.firstChild);
   }
   // How hard the other man is: level goes up with each bout the visitor wins and down with each he loses.
   var level = 0, risen = false, quick = 1;
@@ -899,7 +902,6 @@ Press Escape to switch sides.</p>
     // the three stand between the two, toward the beaten man, clear of the winner's lifted sword
     var lean = 50 + 5 * ((sides[0].life ? 1 : 0) - (sides[1].life ? 1 : 0)) + '%';
     if (three) three.style.left = lean;
-    ruling.style.left = lean;
     sides.forEach(function (s, i) {
       clearTimeout(s.due); clearTimeout(s.landing);
       s.due = null;
