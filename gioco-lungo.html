@@ -183,9 +183,10 @@ footer { margin-top:80px; color:var(--muted); font-size:.85em; text-align:center
 <p class="mouse-only"><b>His feet.</b> <kbd>A</kbd> and <kbd>D</kbd> step him left and right, as the arrow keys do.<br>
 <b>His sword.</b> The mouse is his point. Move it around him and he takes the guard that puts his point there. <kbd>W</kbd> and <kbd>S</kbd> take his hands to the next guard up or down.<br>
 <b>To cover.</b> A click, or the space bar, takes his sword to <i>guardia di faccia</i>, or to another guard that stops the other man's blade. Do it again and he leaps back and covers, Marozzo's <i>fugge e cruove</i>.<br>
+<b>The cross.</b> The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. From the side, or past a sword that points away, the hands are bare.<br>
 <b>The other man</b> goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, a part at a time, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.<br>
 Press Escape to switch sides.</p>
-<p class="touch-only">Drag a finger across the picture to step him, and up or down for the next guard. Tap him to cover, and tap again to have him leap back and cover. Tap a guard below to go straight to it. Tap the other man to switch sides. The other man goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.</p>
+<p class="touch-only">Drag a finger across the picture to step him, and up or down for the next guard. Tap him to cover, and tap again to have him leap back and cover. Tap a guard below to go straight to it. The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. Tap the other man to switch sides. The other man goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.</p>
 </div>
 <h2><span class="mouse-only">The mouse map</span><span class="touch-only">The guards</span></h2>
 <p class="lead mouse-only">The map is centred on your man and goes with him as he steps. Put the mouse behind him for the first column. In front of him the other four run out toward the other man, as far as his point reaches. Up and down is how high his point is.</p>
@@ -593,7 +594,7 @@ Press Escape to switch sides.</p>
     else cue = (cue + 1) % script.length;
     if (feet > 0 && level >= BREAKS) {
       var onto = reach(held, null, null, 1);
-      if (onto.hit && !onto.met && Math.random() < WARY) feet = 0;
+      if (onto.hit && !onto.stop && Math.random() < WARY) feet = 0;
     }
     for (; feet > 0 && s.steps + sides[held].steps < REACH; feet--) if (!closer(i)) break;
     if (feet < 0) place(i, Math.max(s.steps + feet, -room()));
@@ -616,7 +617,7 @@ Press Escape to switch sides.</p>
   function openings(i) {                 // the guards in which swordsman i's blade would land on the other man now
     return POINT.filter(function (g) {
       var all = reach(i, g);
-      return g !== sides[i].at && all.hit && !all.met;
+      return g !== sides[i].at && all.hit && !all.stop;
     });
   }
   function feint(i) {
@@ -770,29 +771,46 @@ Press Escape to switch sides.</p>
   }
   // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture
   // (hit); or, if the two blades touch anywhere along it, where they touch (block): a blade that is on the
-  // other's blade does not score. The two pictures face each other, so a point x across in one is gap - x
+  // other's blade does not score, nor one that his cross keeps off his hands (see THE CROSS). The two pictures face each other, so a point x across in one is gap - x
   // across in the other. `mine` and `theirs` ask it of guards other than the ones the two are in.
   function touch(i, mine, theirs) {
     var all = reach(i, mine, theirs);
-    return !all.hit ? null : all.met ? { block: all.met } : { hit: all.hit };
+    return !all.hit ? null : all.stop ? { block: all.stop } : { hit: all.hit };
   }
-  // The same, both answers at once: where my blade is on him (hit) and where the two blades touch (met), as the
-  // two stand or `nearer` steps closer than that.
+  // The same, all the answers at once: where my blade is on him (hit), where the two blades touch (met) and where
+  // mine lies on his cross and is kept off his hands by it (cross), as the two stand or `nearer` steps closer than
+  // that. stop is whichever of the last two stops my blade.
+  // THE CROSS (Paul, 2026-12-09: "There are too many hand hits in both versions of the game. The crossguard should
+  // protect you from a hand hit when it is in alignment with the incoming strike"). A sword's cross runs CROSS to
+  // each side of where its blade begins, square to the blade, and the hands are on the GRIP behind it. A blade that
+  // would touch a man within HANDS of his grip, and lies on his cross as it does, is stopped there: it came at his
+  // hands along his sword. A blade that comes at them from the side, or past a sword that points away from it, finds
+  // them bare. Before this, two touches in three at the edge of reach were on the hands; the cross stops rather more
+  // than half of those.
+  var CROSS = 34, GRIP = 95, HANDS = 45;
+  function off(x, y, ax, ay, bx, by) {   // how far a point is from the line between two others
+    var ex = bx - ax, ey = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
+    return Math.sqrt((x - ax - u * ex) * (x - ax - u * ex) + (y - ay - u * ey) * (y - ay - u * ey));
+  }
   function reach(i, mine, theirs, nearer) {
     theirs = theirs || sides[1 - i].at;
     var b = BLADES[mine || sides[i].at], his = BLADES[theirs];
     var gap = SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps + (nearer || 0));
     var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
     var ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;   // his blade: his cross + u e
-    var hit = null, met = null, least = PARRY;
+    var run = Math.sqrt(len), sx = ey / run * CROSS, sy = -ex / run * CROSS;   // his cross: its middle, less and plus s
+    var hit = null, met = null, least = PARRY, cross = null, nigh = PARRY;
     for (var t = 0; t <= 1; t += 0.02) {
       var x = ax + t * dx, y = ay + t * dy;
       var u = Math.max(0, Math.min(1, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
       var px = his[0] + u * ex, py = his[1] + u * ey, apart = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
       if (apart <= least) { least = apart; met = [(x + px) / 2, (y + py) / 2]; }
+      var by = off(x, y, his[0] - sx, his[1] - sy, his[0] + sx, his[1] + sy);
+      if (by <= nigh) { nigh = by; cross = [x, y]; }
       if (!hit && body(theirs, x, y)) hit = [x, y];
     }
-    return { hit: hit, met: met };
+    if (cross && !(hit && off(hit[0], hit[1], his[0], his[1], his[0] - ex / run * GRIP, his[1] - ey / run * GRIP) <= HANDS)) cross = null;
+    return { hit: hit, met: met, cross: cross, stop: met || cross };
   }
   // Swords that touch hold the two men apart (Paul, 2026-12-07: "the sword parry should stop the figures from
   // getting closer together when the swords are in contact. Instead of letting the swords slide past each other
@@ -800,9 +818,11 @@ Press Escape to switch sides.</p>
   // carry one blade through the other without their meeting at its end. Before this a blade that had been stopped
   // went on to its man as soon as either stepped in, in 79 of the 198 pairs of guards in which it reaches him.
   // A step back, or a change of guard by either, frees them. bound() is where they touch, in the right-hand
-  // man's picture, or null if a step in is free.
+  // man's picture, or null if a step in is free. A blade that lies on the other's cross, kept off his hands, holds
+  // them apart in the same way: a step in would carry it past the cross.
   function bound() {
-    var now = reach(0).met;
+    var mine = reach(0), his = reach(1).cross;
+    var now = mine.met || mine.cross || (his ? [SPAN - STEP * WIDE * (sides[0].steps + sides[1].steps) - his[0], his[1]] : null);
     if (now || reach(0, null, null, 1).met) return now;         // touching; or the step ends with them touching
     for (var part = 0.25; part < 1; part += 0.25) {
       var through = reach(0, null, null, part).met;
