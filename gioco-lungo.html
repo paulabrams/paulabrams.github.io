@@ -46,6 +46,8 @@ main:not(.cut) .cut-only, main.cut .thrust-only { display:none; }
 .air .way { fill:none; stroke:var(--ink); stroke-width:2.5; stroke-dasharray:3 9; stroke-linecap:round; opacity:.45; }
 .air g path { fill:var(--ink); opacity:0; animation: swish .5s ease-out both; }
 @keyframes swish { 10% { opacity:.2; } to { opacity:0; } }
+.air g path.keen { animation-name: keen; }      /* the part of the blade that wounds */
+@keyframes keen { 10% { opacity:.3; } to { opacity:0; } }
 @media (prefers-reduced-motion: reduce) { .air g { display:none; } .duel img.ghost { animation:none; } }
 .duel .left { left:-15.13%; }
 .duel .right { right:-15.13%; transform:scaleX(-1); }
@@ -205,13 +207,13 @@ footer { margin-top:80px; color:var(--muted); font-size:.85em; text-align:center
 <b>To cover.</b> A click, or the Enter key, takes his sword to <i>guardia di faccia</i>, or to another guard that stops the other man's blade. Do it again and he leaps back and covers, Marozzo's <i>fugge e cruove</i>.<br>
 <b>Touches.</b> A thrust touches with the last quarter of the blade, by its point, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops it.<br></span>
 <span class="cut-only"><b>His sword.</b> The mouse chooses a guard, and the shadow of his sword lies in it. <kbd>W</kbd> and <kbd>S</kbd> move the shadow to the next guard up or down. A click, or the Enter key, is a cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second click cuts back.<br>
-<b>Touches.</b> Only a cut scores. It is a touch if the half of the blade toward its point passes over the other man on its way, or is drawn across him if it lay on him already. His sword in its way stops it, anywhere along his blade, and the man whose sword stops a cut gives a step of ground. The dotted line is the way the point will go. A point held still wins nothing, for him or for you. He will put his own sword in the way when he can, and a cut he has just seen he nearly always stops.<br></span>
+<b>Touches.</b> Only a cut scores. A blade cuts with about a third of its length, a little back from the point. It is a touch if that part passes over the other man on its way, or is drawn across him if it lay on him already. The last tenth by the point does not cut, and neither does the blade nearer the hands. His sword in its way stops it, anywhere along his blade, and the man whose sword stops a cut gives a step of ground, unless he is cutting himself. The dotted line is the way that part of the blade will go. A point held still wins nothing, for him or for you. He will put his own sword in the way when he can, and a cut he has just seen he nearly always stops.<br></span>
 <b>The cross.</b> The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. From the side, or past a sword that points away, the hands are bare.<br>
 <b>The other man</b> goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, a part at a time, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.<br>
 Press Escape to switch sides.</p>
 <p class="touch-only">There are two games, thrust and cut: tap either word under the picture to change. Drag a finger across the picture to step him.
 <span class="thrust-only">Drag up or down for the next guard. Tap him to cover, and tap again to have him leap back and cover. Tap a guard below to go straight to it. A thrust touches with the last quarter of the blade, by its point, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops it.</span>
-<span class="cut-only">Drag up or down to move the shadow of his sword to the next guard. Tap him to cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second tap cuts back. Tap a guard below to cut straight to it. Only a cut scores: it is a touch if the half of the blade toward its point passes over the other man on its way. His sword in its way stops it, anywhere along his blade, and the man whose sword stops a cut gives a step of ground. He will put it there when he can, and a cut he has just seen he nearly always stops.</span>
+<span class="cut-only">Drag up or down to move the shadow of his sword to the next guard. Tap him to cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second tap cuts back. Tap a guard below to cut straight to it. Only a cut scores. A blade cuts with about a third of its length, a little back from the point: it is a touch if that part passes over the other man on its way. His sword in its way stops it, anywhere along his blade, and the man whose sword stops a cut gives a step of ground, unless he is cutting himself. He will put it there when he can, and a cut he has just seen he nearly always stops.</span>
 The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. Tap the other man to switch sides. The other man goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.</p>
 </div>
 <h2><span class="mouse-only">The mouse map</span><span class="touch-only">The guards</span></h2>
@@ -834,7 +836,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // than half of those.
   var CROSS = 34, GRIP = 95, HANDS = 45;
   var STRONG = 1, STOUT = 0.5;           // how much of a blade, from the cross, stops a cut, and a thrust (see THE STRONG)
-  var EDGE = 0.5, TIP = 0.75;            // a cut, and a thrust, wound with what is beyond this much of the blade, toward the point
+  var EDGE = 0.6, SHORT = 0.9;           // a cut wounds with the part of its blade from the one to the other, counted from the cross
+  var TIP = 0.75;                        // a thrust wounds with what is beyond this much of its blade, toward the point
   function off(x, y, ax, ay, bx, by) {   // how far a point is from the line between two others
     var ex = bx - ax, ey = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
     return Math.sqrt((x - ax - u * ex) * (x - ax - u * ex) + (y - ay - u * ey) * (y - ay - u * ey));
@@ -846,7 +849,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     var ax = gap - b[0], ay = b[1], dx = b[0] - b[2], dy = b[3] - b[1];      // my blade in his picture: a + t d
     var ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;   // his blade: his cross + u e
     var run = Math.sqrt(len), sx = ey / run * CROSS, sy = -ex / run * CROSS;   // his cross: its middle, less and plus s
-    var hit = null, met = null, least = PARRY, cross = null, nigh = PARRY, strong = null, firm = PARRY, share = cuts ? STRONG : STOUT, from = cuts ? EDGE : TIP, first = null;
+    var hit = null, met = null, least = PARRY, cross = null, nigh = PARRY, strong = null, firm = PARRY, share = cuts ? STRONG : STOUT, from = cuts ? EDGE : TIP, upto = cuts ? SHORT : 1, first = null;
     for (var t = 0; t <= 1; t += 0.02) {
       var x = ax + t * dx, y = ay + t * dy;
       var u = Math.max(0, Math.min(1, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
@@ -856,9 +859,10 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       if (apart <= firm) { firm = apart; strong = [(x + px) / 2, (y + py) / 2]; }      // on the part of his blade that stops mine
       var by = off(x, y, his[0] - sx, his[1] - sy, his[0] + sx, his[1] + sy);
       if (by <= nigh) { nigh = by; cross = [x, y]; }
-      if ((!first || !hit && t >= from - 0.001) && body(theirs, x, y)) {
+      var keen = t >= from - 0.001 && t <= upto + 0.001;       // the part of my blade that wounds
+      if ((!first || !hit && keen) && body(theirs, x, y)) {
         if (!first) first = [x, y];                             // where my blade first lies on him, for his cross
-        if (t >= from - 0.001) hit = [x, y];                    // where the part of it that wounds does
+        if (keen) hit = [x, y];                                 // where the part of it that wounds does
       }
     }
     if (cross && !(hit && off(first[0], first[1], his[0], his[1], his[0] - ex / run * GRIP, his[1] - ey / run * GRIP) <= HANDS)) cross = null;
@@ -916,6 +920,11 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // the cutting blade wounds (EDGE); in thrust the half of a blade nearest the hands stops a point (STOUT) and the
   // last quarter of the thrusting blade wounds (TIP). His cross goes by where a blade first lies on him, whatever
   // part of it wounds.
+  // And of the cut again, 22:53: "For cutting, only the center of percussion should count for scoring hits. By that,
+  // I mean not the 10% by the tip and not the 60% by the hands. So it's roughly a third of the blade, but it's not a
+  // third of the blade. It's by the tip. It's pulled back." So a cutting blade wounds from EDGE to SHORT of its
+  // length, and the last tenth by the point does not. The swish is darker where that part goes, and the dotted
+  // line is the way its middle will go.
   // The cut is seen as it goes (swish): the blade's way is drawn in the air, as far as it gets.
   var FINE = 10, calm = false;                         // the farthest the point goes between two looks at it (the picture's pixels)
   function between(from, to, part) {
@@ -963,6 +972,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     if (mover === null) { way(); return; }       // a step is not a cut
     if (calm) return;
     var s = sides[mover], cut = sweep(mover), stopped = cut && cut.block;
+    if (!parrying) s.swung = Date.now();         // he is cutting (see BEATEN BACK)
     swish(mover, stopped ? cut.part : 1);
     if (stopped) setTimeout(function () { spark(1 - mover, stopped); beaten(1 - mover); }, cut.part * SWING * 0.8);
     if (!cut || !cut.hit) return;
@@ -989,7 +999,9 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     setTimeout(function () {
       if (held !== i || over || s.was + ' ' + s.at !== coming) return;
       he.doing = null;                   // under him, the guard's name: this is not in the assalto
+      parrying = true;
       show(1 - i, guard);
+      parrying = false;
     }, QUICKLY);
   }
   // FORWARD (Paul, 2026-12-09 22:25: "for the thrust, you should only score a point if you're moving forward"). A
@@ -1023,9 +1035,14 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // BEATEN BACK (Paul, 2026-12-09 22:39: "sometimes I wonder if, when I do a cut and it hits their thrust, it should
   // not beat the point or force them back slightly. Forcing the man slightly is probably easier to implement"). In
   // the cutting game a man whose sword stops a cut gives a step of ground, if he has room. It holds for both men.
+  // But not a man who is cutting (Paul, 22:53: "The person who's cutting should not be driven back"): his own cut
+  // began less than BUSY ago. When the other man put his sword in the way of the visitor's cut (answer), that was
+  // a cut of his own in this game's eyes, it met the visitor's blade, and the visitor was driven back. An answer
+  // is not a cut for this: he who answers is driven back, and he who cut is not.
+  var BUSY = SWING + QUICKLY, parrying = false;
   function beaten(i) {
     var s = sides[i];
-    if (!cuts || held === null || over || s.steps <= -room()) return;
+    if (!cuts || held === null || over || s.steps <= -room() || Date.now() - (s.swung || 0) < BUSY) return;
     place(i, s.steps - 1);
   }
   // `at` is in swordsman i's picture, which may have walked; the sparks go on top of both men.
@@ -1199,13 +1216,16 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       return ((b[0] + at[0] * ux - at[1] * uy) / PIC[0] * 100).toFixed(2) + '% ' + ((b[1] + at[0] * uy + at[1] * ux) / PIC[1] * 100).toFixed(2) + '%';
     }).join(', ') + ')';
   }
-  function way() {                       // the way his point will go to the shadow
+  function along(b, share) {             // the place a share of the way along a blade, from its cross
+    return [b[0] + share * (b[2] - b[0]), b[1] + share * (b[3] - b[1])];
+  }
+  function way() {                       // the way the middle of the part of his blade that wounds will go to the shadow
     var d = '';
     if (aim && held !== null) {
       var s = sides[held], looks = Math.max(8, Math.ceil(between(s.at, aim, 0).far / 24));
       for (var k = 0; k <= looks; k++) {
-        var b = between(s.at, aim, k / looks).blade;
-        d += (k ? 'L' : 'M') + aired(held, b[2], b[3]);
+        var at = along(between(s.at, aim, k / looks).blade, (EDGE + SHORT) / 2);
+        d += (k ? 'L' : 'M') + aired(held, at[0], at[1]);
       }
     }
     dots.setAttribute('d', d);
@@ -1219,6 +1239,10 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       var b = between(s.was, s.at, Math.min(k / looks, part)).blade, piece = all.appendChild(document.createElementNS(NS, 'path'));
       piece.setAttribute('d', 'M' + aired(i, last[0], last[1]) + 'L' + aired(i, last[2], last[3]) + 'L' + aired(i, b[2], b[3]) + 'L' + aired(i, b[0], b[1]) + 'Z');
       piece.style.animationDelay = Math.round((k - 1) / looks * SWING * 0.8) + 'ms';
+      var keen = all.appendChild(document.createElementNS(NS, 'path')), a = along(last, EDGE), c = along(last, SHORT), e = along(b, SHORT), f = along(b, EDGE);
+      keen.setAttribute('class', 'keen');                 // the part of the blade that wounds
+      keen.setAttribute('d', 'M' + aired(i, a[0], a[1]) + 'L' + aired(i, c[0], c[1]) + 'L' + aired(i, e[0], e[1]) + 'L' + aired(i, f[0], f[1]) + 'Z');
+      keen.style.animationDelay = piece.style.animationDelay;
       last = b;
     }
     setTimeout(function () { all.remove(); }, SWING + 800);
