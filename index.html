@@ -72,13 +72,13 @@ header { text-align:center; margin-bottom:40px; }
   transform:translateX(-50%); text-align:center;
   color:var(--ink); pointer-events:none; }
 .ruling > * { animation: say .6s ease-in 1.1s backwards; }
-.ruling button, .ruling a { pointer-events:auto; font:inherit; color:var(--red); background:none; border:0;
+.ruling button { pointer-events:auto; font:inherit; color:var(--red); background:none; border:0;
   padding:0 .3em; margin-left:.4em; cursor:pointer; text-decoration:underline; text-underline-offset:.18em; }
 /* a line to the visitor who plays: a word of Marozzo's on his enemy, and what to say to one who has lost */
 .say { min-height:1.5em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
 .say > * { animation: say .5s ease-in; }
 .say small { font-size:.85em; font-style:normal; letter-spacing:.04em; margin-left:.5em; }
-.say button, .say a { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; margin-left:.4em; cursor:pointer;
+.say button { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; margin-left:.4em; cursor:pointer;
   text-decoration:underline; text-underline-offset:.18em; }
 @keyframes say { from { opacity:0; } }
 /* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
@@ -110,6 +110,14 @@ a.entry.second { display:grid; grid-template-columns: 40% 1fr; gap:24px; align-i
 .entry.second .name { margin-top:0; font-size:1.2em; }
 .entry.second .what { font-size:.92em; }
 @media (max-width: 480px) { a.entry.second { grid-template-columns:1fr; gap:0; } .entry.second .name { margin-top:.5em; } }
+/* the game's card: its picture is two of the guard pictures the page has already, set as the two stand in a bout
+   (.duel), each three steps in, with the left man's point on the other and its red blot under his ink */
+.entry .bout { position:relative; overflow:hidden; aspect-ratio: 2380 / 1440; border:1px solid #d8ccb0; background:var(--paper); }
+.entry .bout img { position:absolute; bottom:0; height:100%; width:auto; border:0; }
+.bout .left { left:-6.13%; }
+.bout .right { right:-6.13%; transform:scaleX(-1); }
+.bout i { position:absolute; left:68.2%; top:44%; width:4%; aspect-ratio:1; margin:-2% 0 0 -2%; background:var(--red); opacity:.85;
+  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; filter:url(#blot); }
 footer a { color:inherit; }
 footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center; }
 @media (max-width: 480px) { .guards { min-height:3em; }    /* room for a long name on two lines */
@@ -174,6 +182,13 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
 <span class="text">
 <span class="name">Secondo assalto</span>
 <span class="what">The second assalto, in wide and narrow play together: a primer, a video and posters.</span>
+</span>
+</a>
+<a class="entry second" href="gioco-lungo">
+<span class="bout" role="img" aria-label="Two of Marozzo's swordsmen in a bout: the left man's point is on the other, who has his sword lifted over his head"><i></i><img class="left" src="guard-faccia.png" alt="" width="985" height="792"><img class="right" src="guard-testa.png" alt="" width="985" height="792"></span>
+<span class="text">
+<span class="name">The long game</span>
+<span class="what">The two swordsmen at the top of this page will fight you if you press one of them. Here they have a page to themselves, with a game of thrusts and a game of cuts, and the other man goes through Marozzo's first assalto against you.</span>
 </span>
 </a>
 </section>
@@ -272,22 +287,14 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     ['First you must go to find your enemy.', 'in prima l’è di bisogno che tu vadi attrovare el tuo nimico'],
     ['For fear of it he opens himself.', 'per paura lui de la ponta ditta se largarà']];
   var say = document.querySelector('.say'), said = 0, died = null;    // died: the swordsman the visitor last lost with
-  // A visitor who has won a bout is shown the way to the long game, on a page of its own (Paul, 2026-12-06:
-  // "add a new full page for the game. let me go there after I win a bout"): after the verdict, and from
-  // then on whenever the line has nothing else to say. The browser remembers the win.
-  var door = false;
-  try { door = !!localStorage.getItem('won'); } catch (e) { }
-  function longGame() {
-    var a = say.appendChild(document.createElement('a'));      // under the hearts: the names' row is the verdict's
-    a.href = 'gioco-lungo';
-    a.textContent = 'The long game';
-  }
+  // The way to the long game is its card, below the primers' (Paul, 2026-12-10: "We don't need the link to the long
+  // game, which doesn't explain anything anyway, at the top of the homepage. The content card below can talk about
+  // the game and be the way you get there"). Before that a visitor who had won a bout was shown a link here.
   // The verdict (more === true) is written between the two men's names while the bout's end is shown, and
   // in the line under them once the three have gone, or where the row has not room for it.
   var ruling = document.querySelector('.ruling'), ruled = '', roomy = window.matchMedia('(min-width: 600px)');
   function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true to add a press to play again
     say.textContent = ruling.textContent = '';
-    if (!text && door && held === null) longGame();
     if (!text) return;
     var at = more === true && over && roomy.matches ? ruling : say;
     if (more === true) ruled = text;
@@ -304,7 +311,6 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     again.addEventListener('click', function (e) { e.stopPropagation(); hold(who); });
     // more than two lines of it between the names: the verdict goes below, as on a narrow screen
     if (at === ruling && ruling.offsetHeight > 2.5 * again.offsetHeight) while (ruling.firstChild) say.appendChild(ruling.firstChild);
-    if (door) longGame();
   }
   // How hard the other man is: level goes up with each bout the visitor wins and down with each he loses.
   var level = 0, risen = false, quick = 1;
@@ -641,7 +647,6 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     clearTimeout(walker); clearTimeout(timer);
     died = !sides[held].life ? held : null;
     if (sides[held].life) { risen = level < MORE + FAST; level = Math.min(level + 1, MORE + FAST); }    // a win: harder
-    if (sides[held].life && !door) { door = true; try { localStorage.setItem('won', '1'); } catch (e) { } }
     else if (sides[1 - held].life) level = Math.max(level - 1, 0);                               // a loss: easier
     tell(verdict(), true);
     duel.classList.add('over');
