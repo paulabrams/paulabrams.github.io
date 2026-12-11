@@ -588,11 +588,35 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       'He is sweating, at least.', 'You lost, but he is limping.'],
     close: ['So close.', 'One more would have done it.', 'He was nearly as dead as you.', 'Agonising. Mostly for you.',
       'We almost had to change the verdict.', 'He is not sure he won either.'] };
+  // Of two men the three say "they" (Paul, 2026-12-10, of a bout against the new challenger: "When there are two
+  // challengers, then you have to say 'they' instead of 'he'"). THEY has every word above that speaks of the other
+  // man, or counts the dead, as it is said of two; the rest are said as they are.
+  var THEY = {
+    'You killed each other. Well done, both.': 'You killed each other. Well done, all three.',
+    'Two funerals. No winner.': 'Three funerals. No winner.',
+    'You got him. He got you. We go home.': 'You got them. They got you. We go home.',
+    'Both dead. We find for the surgeon.': 'All dead. We find for the surgeon.',
+    'Clean. Was he even trying?': 'Clean. Were they even trying?',
+    'One more and we would be talking to him.': 'One more and we would be talking to them.',
+    'He thanks you for the exercise.': 'They thank you for the exercise.',
+    'He did not notice you were there.': 'They did not notice you were there.',
+    'The point goes in the other man.': 'The point goes in the other men.',
+    'On the bright side, he is well rested.': 'On the bright side, they are well rested.',
+    'He barely noticed.': 'They barely noticed.',
+    'He will be fine. You, less so.': 'They will be fine. You, less so.',
+    'Keep the sword between you and him.': 'Keep the sword between you and them.',
+    'He has had worse from his barber.': 'They have had worse from their barbers.',
+    'You made him work for it.': 'You made them work for it.',
+    'He will remember you.': 'They will remember you.',
+    'He is sweating, at least.': 'They are sweating, at least.',
+    'You lost, but he is limping.': 'You lost, but they are limping.',
+    'He was nearly as dead as you.': 'They were nearly as dead as you.',
+    'He is not sure he won either.': 'They are not sure they won either.' };
   function word(kind) {                  // one of them, and not the one this ending had last time
     var lines = WORDS[kind], n = Math.floor(Math.random() * (lines.was === undefined ? lines.length : lines.length - 1));
     if (n >= lines.was) n++;
     lines.was = n;
-    return lines[n];
+    return sides.length > 2 && THEY[lines[n]] || lines[n];
   }
   var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
   function verdict() {
