@@ -233,7 +233,9 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     // the rest of Marozzo's plates for this sword. The drills do not use them; the two go into them all the same (see kin)
     megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate",
     // not a plate of his: our figure for the guard the first assalto ends in. The winner of a bout goes into it
-    piede: "guardia di piede"};
+    piede: "guardia di piede",
+    // nor are these: our figures for how a bout ends (see WON and LOST), and one more that could end it
+    piede2: "guardia di piede", saluto: "porta di ferro alta, the feet together", spalla: "guardia di spalla"};
   // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
   // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
   var RULES = {
@@ -262,7 +264,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
                faccia: 'cla', intrare: 'pdfl' };
   // The drills say nothing of the other plates, so each is answered as the guard above that it is most like.
   var LIKE = { megiaspada: 'cla', cpdf: 'pdfst', cpdfl: 'pdfl', cpdfa: 'pdfa', cls: 'cla', cld: 'testa', cll: 'pdfa',
-               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa', piede: 'pdfa' };
+               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa', piede: 'pdfa', piede2: 'pdfa', saluto: 'pdfa', spalla: 'pdfa' };
 
   // In a bout of the long game the other man does not answer by these tables: he goes through an assalto (see follow).
   // ASSALTI begin: made by tools/home_assalto.py in the hema repo
@@ -483,9 +485,15 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
   // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
-  // himself: three of them running win the bout (Paul, 2026-12-06). The winner lifts his sword in megia
-  // spada (plate 33); the beaten man stands in guardia contra arme inastate, among the broken spears (a
-  // guard that is only for him: the visitor's up and down do not go through it), and keeps
+  // himself: three of them running win the bout (Paul, 2026-12-06). The winner stands in guardia di piede,
+  // his point on the floor and a hand on his hip, and the beaten man puts his sword on his shoulder, in guardia di
+  // spalla (Paul, 2026-12-10: "I want to change the plate we use when you lose. perhaps guardia-di-spalla-left-v3",
+  // "actually v4"; "we could use [the second guardia di piede] for victory and a plate that looks like a salute
+  // for defeat"). Both are figures of ours after Marozzo, and only for the end: the visitor's up and down do not go
+  // through them. Until then the winner lifted his sword in megia spada (plate 33) and the beaten man stood in
+  // guardia contra arme inastate (plate 52), among the broken spears. SPARE are the end's plates that are not in
+  // use, whose pictures are not fetched. One is the salute, porta di ferro alta with the feet together: its sword
+  // is held out level, across the three men who come to give the score. The beaten man keeps
   // his blots; both back away; and three men come and give the score. Where a blade stops the other, blue sparks fly.
   // A visitor who wins finds the next bout harder (Paul, 2026-12-06: "make the next match tougher, using a
   // handicap (extra hearts for the other guy) or making the other guy faster"): each win running takes
@@ -496,8 +504,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
   // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
-  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate', 'piede'];
-  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [506, 357, 222, 512], piede: [580, 338, 579, 693]};
+  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate', 'piede', 'piede2', 'saluto', 'spalla'];
+  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [506, 357, 222, 512], piede: [580, 338, 579, 693], piede2: [554, 293, 484, 723], saluto: [626, 333, 897, 211], spalla: [511, 273, 260, 129]};
   var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
   var AWAY = ['piede', 'cld', 'cll', 'testa'];   // guardia di piede is in the long game (Paul, 2026-12-06, of the map's empty piece)
   var RING = POINT.concat(AWAY.slice().reverse());  // up in front, over the head, down behind, and round
@@ -508,7 +516,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   var FAR = 10;                                     // the most steps back from his mark that a wide window gives him
   var LIFE = 6, AFTER = 500;                        // hit points; a double's time (ms)
   var MORE = 3, FAST = 4, QUICK = 0.8;              // the most extra hearts and quickenings; each quickening's share of his time
-  var WON = 'megiaspada', LOST = 'inastate';               // the guards the winner and the beaten man end in
+  var WON = 'piede2', LOST = 'spalla';                     // the guards the winner and the beaten man end in
+  var SPARE = ['inastate', 'saluto'];                                   // and the plates that nothing shows
   var SWING = 400;                                  // how long a cut or a thrust takes to land (ms): it is seen coming
   var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
@@ -825,7 +834,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     if (held !== null || demo || still) return;
     arm();
     var come = !!bodies && sides.every(function (s) {
-      return ORDER.every(function (key) { return s.imgs[key] && s.imgs[key].complete && s.imgs[key].naturalWidth; });
+      return ORDER.every(function (key) { return SPARE.indexOf(key) >= 0 || s.imgs[key] && s.imgs[key].complete && s.imgs[key].naturalWidth; });
     });
     if (come) spar(); else lull = setTimeout(begin, 400);
   }
@@ -851,10 +860,10 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     play.addEventListener('click', function (e) { e.stopPropagation(); hold(null); });
   }
   // The plates that are not in the page as it comes get their pictures once it has loaded, or when
-  // somebody plays if that is sooner. (Guardia di piede has no use now, so its picture is not fetched.)
+  // somebody plays if that is sooner. (Not those that have no use now: SPARE.)
   function rest(s) {
     ORDER.forEach(function (key) {
-      if (s.imgs[key]) return;
+      if (s.imgs[key] || SPARE.indexOf(key) >= 0) return;
       var img = s.imgs[key] = new Image(PIC[0], PIC[1]);
       img.className = s.side; img.alt = ''; img.src = 'guard-' + key + '.png';
       duel.insertBefore(img, s.button);
@@ -1087,7 +1096,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     seen.push(coming);
     if (seen.length > SEEN) seen.shift();
     if (Math.random() >= (known ? KNOWN : GUARD + WISER * level)) return;
-    var stops = ORDER.filter(function (g) { var met = g !== he.at && sweep(i, g); return met && met.block; });
+    var stops = RING.filter(function (g) { var met = g !== he.at && sweep(i, g); return met && met.block; });   // a guard of the game: not one of the end's
     if (!stops.length) return;
     function far(g) { return between(he.at, g, 0).far; }
     var guard = stops.reduce(function (a, b) { return far(b) < far(a) ? b : a; });
@@ -1200,14 +1209,14 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     }
     charted();
     duel.classList.add('over');
-    // the three stand between the two, toward the beaten man, clear of the winner's lifted sword
+    // the three stand between the two, toward the beaten man, clear of the winner's sword
     var lean = 50 + 5 * ((sides[0].life ? 1 : 0) - (sides[1].life ? 1 : 0)) + '%';
     if (three) three.style.left = lean;
     sides.forEach(function (s, i) {
       clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
       s.due = null;
       if (s.life) { show(i, WON); place(i, Math.min(s.steps, 0)); }        // the winner stands back
-      else { show(i, LOST); wear(s); }                                    // the beaten man, among the broken spears
+      else { show(i, LOST); wear(s); }                                    // the beaten man, his sword on his shoulder
       s.name.textContent = caption(s);
     });
     backing = setTimeout(retreat, 300);
