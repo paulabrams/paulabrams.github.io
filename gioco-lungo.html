@@ -221,7 +221,7 @@ footer { margin-top:80px; color:var(--muted); font-size:.85em; text-align:center
 <p class="pad" aria-hidden="true"><kbd class="w">W</kbd><kbd class="a">A</kbd><kbd>S</kbd><kbd>D</kbd></p>
 <p class="mouse-only"><b>To play.</b> Left to themselves the two fight each other, the left-hand man through Marozzo's first assalto and the right-hand man through his second. Press Play, or the picture, and they stop. Then press a swordsman to take him over.<br>
 <b>His feet.</b> <kbd>A</kbd> and <kbd>D</kbd> step him left and right, as the arrow keys do.<br>
-<b>His sword.</b> The mouse chooses a guard, and the shadow of his sword lies in it. <kbd>W</kbd> and <kbd>S</kbd> move the shadow to the next guard up or down. A click, or the Enter key, is a cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second click cuts back.<br>
+<b>His sword.</b> The mouse chooses a guard, and the shadow of his sword lies in it. <kbd>W</kbd> and <kbd>S</kbd> move the shadow to the next guard up or down. A click, or the Enter key, is a cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second click cuts back. The space bar is a thrust: his point goes out on the line the mouse is on, high or low, to the guard that reaches farthest on it, and he takes a step in with it.<br>
 <b>Touches.</b> A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point. It is a touch if that part passes over the other man on its way, or is drawn across him if it lay on him already. His sword in its way stops a cut, anywhere along his blade. Your own cut covers you: for as long as your sword is on its way it stops whatever crosses the path of the cut, so a big cut covers more. The man whose sword stops it gives ground, a step for a small cut and up to three for a big one. Your man gives none while he is cutting. The other man does, to a bigger cut than his own. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust. The dotted line is the way the cutting part of the blade will go. He will put his own sword in the way of a cut when he can, and a cut he has just seen he nearly always stops.<br>
 <b>The cross.</b> The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. From the side, or past a sword that points away, the hands are bare.<br>
 <b>The other man</b> goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, a part at a time, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.<br>
@@ -767,7 +767,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     last = i;
     s.was = s.at;
     s.since = Date.now();                                // when his sword set out for this guard (see IN THE WAY)
-    s.onward = BLADES[guard][2] > BLADES[s.at][2];       // his point goes toward the other man (see FORWARD)
+    s.onward = thrusting || BLADES[guard][2] > BLADES[s.at][2];       // his point goes toward the other man (see FORWARD), as a thrust's does
+    s.stab = thrusting;                                  // this is the space bar's thrust (see STOCCATA)
     s.imgs[s.at].classList.remove('on');
     s.imgs[guard].classList.add('on');
     s.at = guard;
@@ -807,7 +808,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   function label(i) {
     var s = sides[i];
     s.button.setAttribute('aria-label', s.who + ', in ' + NAMES[s.at] + '. ' + (held === i ?
-      'He is yours, with ' + s.life + ' of ' + s.full + ' hit points: ' + 'the mouse or up and down choose a guard, a click or the Enter key cuts to it, left and right walk him. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
+      'He is yours, with ' + s.life + ' of ' + s.full + ' hit points: ' + 'the mouse or up and down choose a guard, a click or the Enter key cuts to it, the space bar thrusts, left and right walk him. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
   // held: the swordsman the visitor has taken over. He moves only as he is told, and the other goes through
@@ -1008,7 +1009,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     line.className = 'banner';
     line.textContent = 'Here comes a new challenger!';
     setTimeout(function () { line.remove(); }, 3200);
-    tell('A second man comes in behind you. The space bar turns you about.');
+    tell('A second man comes in behind you. Put the mouse behind your man and press the space bar to turn him about.');
     way();
     wait(600);
   }
@@ -1325,7 +1326,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     was = was || s.was; at = at || s.at;
     if (!was || was === at) return null;
     var his = !theirs && wielded(j, began) ? between(sides[j].was, sides[j].at, 0).far : 0;      // his sword is on its way as this cut begins
-    var far = between(was, at, 0).far, looks = Math.max(8, Math.ceil(Math.max(far, his) / FINE)), path = his && j === held ? trail(j) : null;
+    var far = between(was, at, 0).far, looks = Math.max(8, Math.ceil(Math.max(far, his) / FINE)), path = his && j === held && !sides[j].stab ? trail(j) : null;
     function look(k) {                   // my blade k looks on, against his guard and against his sword as it goes
       var blade = k ? between(was, at, k / looks).blade : BLADES[was], all = reach(i, blade, theirs);
       var when = began + k / looks * SWING, going = his ? wielded(j, when) : null;
@@ -1350,10 +1351,10 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     if (!live()) { meet(mover); return; }
     if (mover === null) { way(); if (afoot !== null) thrust(afoot, lunge(afoot)); return; }       // a step is not a cut
     if (calm) return;
-    var s = sides[mover], rival = foe(mover), cut = sweep(mover), push = !(cut && cut.hit) ? lunge(mover) : null;
+    var s = sides[mover], rival = foe(mover), cut = thrusting ? null : sweep(mover), push = !(cut && cut.hit) ? lunge(mover) : null;      // the space bar's thrust is no cut
     var stopped = !(push && push.hit) && cut && cut.block;       // a thrust that gets home is no cut, and the weak of his blade does not stop it
     if (!parrying) { s.swung = Date.now(); s.heft = between(s.was, s.at, 0).far; }      // he is cutting, and how big a cut (see BEATEN BACK)
-    swish(mover, stopped ? cut.part : 1);
+    if (!thrusting) swish(mover, stopped ? cut.part : 1);
     var was = s.was, at = s.at, began = s.since;         // this cut lands, whatever he does with his sword meanwhile
     var mine = !parrying;                        // a sword put in the way of a cut drives nobody back
     if (stopped) setTimeout(function () { spark(rival, stopped); if (mine) beaten(rival, between(was, at, 0).far, mover); }, cut.part * SWING * 0.8);
@@ -1744,6 +1745,40 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       cells[key] = cell;
     });
   });
+  // STOCCATA (Paul, 2026-12-11 23:10: "when i press the spacebar, it needs to do a thrust. ideally my mouse would decide
+  // the specific thrust. if my mouse is behind me that starts the other challenger"). The space bar thrusts on the line
+  // the mouse is on: his sword goes to the guard of that row of the map whose point reaches farthest toward the other
+  // man (the last column: cinghiara porta di ferro alta, guardia di faccia, guardia d'intrare non in largo passo, porta
+  // di ferro stretta, from the top), and he takes a step in with it if he has room and the swords let him. It is
+  // judged as a thrust alone, by the thrust's rules (see THE THRUST): no cut on the way, no swish, and none of a
+  // cut's cover (THE LINE). It counts as going forward whatever guard he leaves (FORWARD). A sword already in that
+  // guard is pushed home by the step. The shadow stays where the sword was, as after a cut.
+  // With the mouse behind his man (the first column of the map) the space bar does what it did before: it brings the
+  // new challenger, and after that it turns the visitor's man about. With no mouse the shadow says where: up and down
+  // can put it behind him.
+  // Mine: which guard is the thrust of each row, the step in, that a thrust has no cover, and that the mouse behind
+  // him still turns him once the challenger has come.
+  var thrusting = false;
+  function spot(guard) {                 // a guard's row and column on the map
+    for (var row = 0; row < MAP.length; row++) if (MAP[row].indexOf(guard) >= 0) return [row, MAP[row].indexOf(guard)];
+    return null;
+  }
+  function stoccata() {
+    if (held === null || over) return;
+    var s = sides[held], where = pointed || (mouse ? null : aim), at = spot(where || aim || s.at) || [1, 4];
+    if (where && !at[1]) {               // behind him
+      if (sides.length > 2) turnabout(); else summon();
+      return;
+    }
+    var guard = MAP[at[0]][MAP[0].length - 1], back = s.at;
+    if (guard !== back) {
+      aim = null;
+      thrusting = true; show(held, guard); thrusting = false;
+      shade(back);                       // the shadow stays where the sword was
+    }
+    if (!crowded(held, s.steps + 1)) closer(held);       // the step in, no nearer than two men may stand
+    hurry(1100);
+  }
   function go(guard) {                   // a press on the map: a cut straight to that guard
     shade(guard);
     cut();
@@ -1807,10 +1842,10 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var on = e.target.closest && e.target.closest('a, button');      // a key pressed on a link or a button is that one's
-    if (e.key === ' ' && !on) {          // the space bar, in a bout: a new challenger, and after that it turns the visitor's
-      if (held === null) return;         // man about (Paul, 2026-12-10: see A NEW CHALLENGER). It does not scroll the page either
+    if (e.key === ' ' && !on) {          // the space bar, in a bout: a thrust, or with the mouse behind the visitor's man a new
+      if (held === null) return;         // challenger, and after that it turns him about (see STOCCATA). It does not scroll the page either
       e.preventDefault();
-      if (!e.repeat) { if (sides.length > 2) turnabout(); else summon(); }
+      if (!e.repeat) stoccata();
       return;
     }
     if (demo && e.key === 'Enter' && !on) { hold(null); return; }     // the play button's key
