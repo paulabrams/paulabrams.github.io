@@ -829,6 +829,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
         var foes = rivals();
         if (!foes.length) return;
         turn = foes[(foes.indexOf(turn) + 1) % foes.length];
+        if (sides[turn].fresh > Date.now()) { wait(1700); return; }      // he has only just come in: his beat goes by (ARRIVE)
       }
       move(turn);
       if (held === null) turn = 1 - turn;
@@ -936,7 +937,11 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // the one still standing); the other is gone. Names and hearts: the pair have the two ends of the lines, and the
   // visitor's man the middle (seat), until the end. When the visitor lets his man go, or fights again, the third
   // man is no more (dismiss).
-  var facing = null, banner = null, MID = 11, TURN = 22;
+  // ARRIVE (Paul, 2026-12-11: "as soon as I press space and the other challenger appears, the guy behind me advances
+  // really fast. I need a moment to take in the other opponent. It's not really fair if he just jumps on my back"):
+  // the third man stands where he came in for as long as the line that announces him is up. His beats go by with
+  // nothing done, so the man in front moves no oftener than he will after. How long is mine.
+  var facing = null, banner = null, MID = 11, TURN = 22, ARRIVE = 4000;
   var guards = document.querySelector('.guards');
   var seats = { left: { name: sides[0].name, row: sides[0].row }, right: { name: sides[1].name, row: sides[1].row },
                 mid: { name: document.createElement('span'), row: document.createElement('span') } };
@@ -989,7 +994,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     var s = { at: 'pdfa', side: me.side, corner: null, steps: me.steps - TURN + KEEP - 3, imgs: {},
               wounds: document.createElement('div'), button: document.createElement('span'),
               life: LIFE + hard.hearts, full: LIFE + hard.hearts, streak: 0, due: null, scored: 0, hurts: [], doing: null,
-              script: ASSALTI[(level + 1) % 2].moves, cue: 0, mark: 0, who: 'The challenger' };
+              script: ASSALTI[(level + 1) % 2].moves, cue: 0, mark: 0, who: 'The challenger', fresh: Date.now() + ARRIVE };
     s.wounds.className = 'wounds m2 ' + s.side;
     duel.insertBefore(s.wounds, duel.firstChild);
     s.button.hidden = true;              // he has no button: this keeps his pictures' place under the two that there are
@@ -1008,8 +1013,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     var line = banner = duel.insertBefore(document.createElement('b'), sides[0].button);
     line.className = 'banner';
     line.textContent = 'Here comes a new challenger!';
-    setTimeout(function () { line.remove(); }, 3200);
-    tell('A second man comes in behind you. Put the mouse behind your man and press the space bar to turn him about.');
+    setTimeout(function () { line.remove(); }, ARRIVE);
+    tell('A second man comes in behind you, and stands a moment. Put the mouse behind your man and press the space bar to turn him about.');
     way();
     wait(600);
   }
