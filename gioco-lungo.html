@@ -244,7 +244,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate",
     // not a plate of his: our figure for the guard the first assalto ends in. The winner of a bout goes into it
     piede: "guardia di piede",
-    // nor are these: our figures for how a bout ends (see WON and LOST), and one more that could end it
+    // nor are these: our figures that have ended a bout (see WON and LOST), and one more that could end it
     piede2: "guardia di piede", saluto: "porta di ferro alta, the feet together", spalla: "guardia di spalla"};
   // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
   // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
@@ -496,14 +496,17 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
   // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
   // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
-  // himself: three of them running win the bout (Paul, 2026-12-06). The winner stands in guardia di piede,
-  // his point on the floor and a hand on his hip, and the beaten man puts his sword on his shoulder, in guardia di
-  // spalla (Paul, 2026-12-10: "I want to change the plate we use when you lose. perhaps guardia-di-spalla-left-v3",
-  // "actually v4"; "we could use [the second guardia di piede] for victory and a plate that looks like a salute
-  // for defeat"). Both are figures of ours after Marozzo, and only for the end: the visitor's up and down do not go
-  // through them. Until then the winner lifted his sword in megia spada (plate 33) and the beaten man stood in
-  // guardia contra arme inastate (plate 52), among the broken spears. SPARE are the end's plates that are not in
-  // use, whose pictures are not fetched. One is the salute, porta di ferro alta with the feet together: its sword
+  // himself: three of them running win the bout (Paul, 2026-12-06). The winner lifts his sword in guardia di testa
+  // and the beaten man lets his trail behind him in coda longa e distesa (Paul, 2026-12-11: "I want to find a
+  // different victory plate ... What about an original plate. distesa? testa?"; and to testa for the winner with
+  // distesa for the beaten man, "3"): sword up wins, sword down loses, and both are Marozzo's own plates. That
+  // sword reaches a long way behind him, and where the window is too narrow to show the whole of it the beaten man
+  // stands in coda longa e larga, his point on the floor behind him (TIGHT: see lost). Before these the end had
+  // figures of ours after Marozzo: the winner in guardia di piede, his point on the floor and a hand on his hip,
+  // and the beaten man with his sword on his shoulder, in guardia di spalla (Paul, 2026-12-10). Before those
+  // the winner lifted his sword in megia spada (plate 33) and the beaten man stood in guardia contra arme inastate
+  // (plate 52), among the broken spears. SPARE are the plates that have ended a bout and are not in use, whose
+  // pictures are not fetched. One is the salute, porta di ferro alta with the feet together: its sword
   // is held out level, across the three men who come to give the score. The beaten man keeps
   // his blots; both back away; and three men come and give the score. Where a blade stops the other, blue sparks fly.
   // A visitor who wins finds the next bout harder (Paul, 2026-12-06: "make the next match tougher, using a
@@ -527,8 +530,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   var FAR = 10;                                     // the most steps back from his mark that a wide window gives him
   var LIFE = 6, AFTER = 500;                        // hit points; a double's time (ms)
   var MORE = 3, FAST = 4, QUICK = 0.8;              // the most extra hearts and quickenings; each quickening's share of his time
-  var WON = 'piede2', LOST = 'spalla';                     // the guards the winner and the beaten man end in
-  var SPARE = ['inastate', 'saluto'];                                   // and the plates that nothing shows
+  var WON = 'testa', LOST = 'cld', TIGHT = 'cll';          // the guards the winner and the beaten man end in (see lost)
+  var SPARE = ['inastate', 'saluto', 'piede2', 'spalla'];               // and the plates that nothing shows
   var SWING = 400;                                  // how long a cut or a thrust takes to land (ms): it is seen coming
   var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
   var points = document.querySelector('.points');
@@ -896,7 +899,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // one mark is as many steps from the other as make up TURN, so near() is how near two men are in the steps of the
   // game: the two counts added when they face each other, and TURN less the difference when one is behind the other.
   // No two may be nearer than REACH (crowded), so the visitor's man cannot back through the man behind him.
-  // One of the pair who is beaten stands where he fell, his sword on his shoulder (fall), and the visitor's man is
+  // One of the pair who is beaten stands where he fell, his sword trailing behind him (fall), and the visitor's man is
   // turned to the other. The bout is over when the visitor's man is beaten or both of them are. For the three who
   // give the score there must be two men, a side each (tableau): the visitor's and the one of the pair he faced (or
   // the one still standing); the other is gone. Names and hearts: the pair have the two ends of the lines, and the
@@ -997,7 +1000,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     s.down = true;
     clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
     s.due = null; s.doing = null;
-    calm = true; show(k, LOST); calm = false;      // not a cut
+    calm = true; show(k, lost()); calm = false;    // not a cut
     wear(s);
   }
   function tableau() {                   // the bout is over: two men, a side each, for the three to stand between
@@ -1439,11 +1442,16 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       s.due = null;
       if (s.gone) return;
       if (s.life) { show(i, WON); if (!mob) place(i, Math.min(s.steps, 0)); }        // the winner stands back (from the middle he walks back: see retreat)
-      else { show(i, LOST); wear(s); }                                    // the beaten man, his sword on his shoulder
+      else { show(i, lost()); wear(s); }                                  // the beaten man, his sword trailing behind him
       s.name.textContent = caption(s);
     });
     backing = setTimeout(retreat, 300);
     ending = setTimeout(function () { if (demo) spar(); else hold(null); }, demo ? 7000 : 12000);     // left to themselves, they begin again
+  }
+  function lost() {                      // the beaten man's guard: LOST where the window shows his whole sword, or TIGHT
+    var box = duel.getBoundingClientRect(), beside = Math.min(box.left, document.documentElement.clientWidth - box.right);
+    var point = Math.min(BLADES[LOST][0], BLADES[LOST][2]) / PIC[1] * box.height;      // his point, from the edge of his picture
+    return beside + point >= (BEHIND / WIDE + BACK * STEP) * box.width ? LOST : TIGHT;   // as he stands BACK from his mark
   }
   var backing = null, three = null;
   function retreat(pace) {               // and both go to stand BACK from their marks, a step at a time
