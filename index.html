@@ -85,7 +85,13 @@ header { text-align:center; margin-bottom:40px; }
 @supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
   .duel img.left, .duel .wounds.left { translate: calc(var(--left, 0) * 3cqw); }
   .duel img.right, .duel .wounds.right { translate: calc(var(--right, 0) * -3cqw); } }
-@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i, .say > *, .ruling > *, .points span.last i { animation:none; } }
+/* THE END, as an arcade says it (see the script): the visitor is told he has won or lost in a block of red that blinks */
+.duel .banner { position:absolute; left:50%; top:2%; transform:translateX(-50%); white-space:nowrap; pointer-events:none;
+  font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, serif; font-weight:normal; font-size:clamp(1em, 4.4vw, 1.7em); line-height:1.4;
+  text-transform:uppercase; letter-spacing:.26em; color:#fbf6ea; background:var(--red); border:2px solid var(--ink);
+  border-radius:3px; padding:.25em .8em .25em 1em; box-shadow:3px 3px 0 var(--ink); animation: coin .45s steps(1) 7; }
+@keyframes coin { 55% { opacity:.2; } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i, .say > *, .ruling > *, .points span.last i, .duel .banner { animation:none; } }
 
 @font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
 /* the title as "OPERA NOVA" stands on Marozzo's title page: spaced capitals in an old printer's type, unevenly inked */
@@ -429,7 +435,23 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
     judge(i);
   }
   function caption(s) {                  // under each man: his guard, or how the bout ended
-    return !over ? NAMES[s.at] : s.life ? 'wins the bout' : 'is beaten';
+    if (!over) return NAMES[s.at];
+    if (held !== null && s === sides[held] && ended() !== DOUBLE) return ended();      // the visitor's man: see THE END
+    return s.life ? 'wins the bout' : 'is beaten';
+  }
+  // THE END (Paul, 2026-12-11 22:41: "for 'is beaten' and 'wins the bout', we need to make it more clear such as 'you
+  // win!' and you lose, ala capcom"). When a bout is over the visitor is told so across the top of the picture, in a
+  // block of red that blinks (shout), and the same words stand under his man. The other man's still say that he wins
+  // the bout or is beaten. When both are beaten at once it says what Street Fighter II says of that (mine).
+  var DOUBLE = 'Double K.O.', banner = null;
+  function ended() {
+    return sides[held].life ? 'You win!' : sides[1 - held].life ? 'You lose' : DOUBLE;
+  }
+  function shout(words) {                // across the top of the picture, until the two are let go
+    if (banner) banner.remove();
+    banner = duel.insertBefore(document.createElement('b'), sides[0].button);
+    banner.className = 'banner';
+    banner.textContent = words;
   }
   function label(i) {
     var s = sides[i];
@@ -456,6 +478,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
   }
   function hold(i) {
     var was = held;
+    if (banner) banner.remove();         // what the last bout's end was called
     held = i;
     clearTimeout(walker);
     clearTimeout(ending);
@@ -672,6 +695,7 @@ footer { margin-top:96px; color:var(--muted); font-size:.85em; text-align:center
       else { show(i, lost()); wear(s); }                                  // the beaten man, his sword trailing behind him
       s.name.textContent = caption(s);
     });
+    shout(ended());
     backing = setTimeout(retreat, 300);
     ending = setTimeout(function () { hold(null); }, 12000);
   }

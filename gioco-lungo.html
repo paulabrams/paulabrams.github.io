@@ -121,6 +121,8 @@ header .title { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, seri
 .duel img.snap, .duel .wounds.snap { transition:none; }      /* a man who turns about does not slide there */
 .guards .mid { position:absolute; left:50%; top:0; max-width:40%; transform:translateX(-50%); text-align:center; }
 .guards.mob > .left, .guards.mob > .right { max-width:28%; }
+/* THE END, as an arcade says it (see the script): the visitor is told he has won or lost in the play button's kind of thing */
+.duel .banner.end { top:2%; font-size:clamp(1em, 4.4vw, 1.7em); letter-spacing:.26em; }
 .duel .banner { position:absolute; left:50%; top:3%; transform:translateX(-50%); white-space:nowrap; pointer-events:none;
   font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, serif; font-weight:normal; font-size:1.25em; line-height:1.4;
   text-transform:uppercase; letter-spacing:.22em; color:#fbf6ea; background:var(--red); border:2px solid var(--ink);
@@ -220,11 +222,11 @@ footer { margin-top:80px; color:var(--muted); font-size:.85em; text-align:center
 <p class="mouse-only"><b>To play.</b> Left to themselves the two fight each other, the left-hand man through Marozzo's first assalto and the right-hand man through his second. Press Play, or the picture, and they stop. Then press a swordsman to take him over.<br>
 <b>His feet.</b> <kbd>A</kbd> and <kbd>D</kbd> step him left and right, as the arrow keys do.<br>
 <b>His sword.</b> The mouse chooses a guard, and the shadow of his sword lies in it. <kbd>W</kbd> and <kbd>S</kbd> move the shadow to the next guard up or down. A click, or the Enter key, is a cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second click cuts back.<br>
-<b>Touches.</b> A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point. It is a touch if that part passes over the other man on its way, or is drawn across him if it lay on him already. His sword in its way stops a cut, anywhere along his blade, as it lies or as it goes to a guard. The man whose sword stops it gives ground, a step for a small cut and up to three for a big one, unless he is cutting himself. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust. The dotted line is the way the cutting part of the blade will go. He will put his own sword in the way of a cut when he can, and a cut he has just seen he nearly always stops.<br>
+<b>Touches.</b> A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point. It is a touch if that part passes over the other man on its way, or is drawn across him if it lay on him already. His sword in its way stops a cut, anywhere along his blade. Your own cut covers you: for as long as your sword is on its way it stops whatever crosses the path of the cut, so a big cut covers more. The man whose sword stops it gives ground, a step for a small cut and up to three for a big one. Your man gives none while he is cutting. The other man does, to a bigger cut than his own. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust. The dotted line is the way the cutting part of the blade will go. He will put his own sword in the way of a cut when he can, and a cut he has just seen he nearly always stops.<br>
 <b>The cross.</b> The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. From the side, or past a sword that points away, the hands are bare.<br>
 <b>The other man</b> goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, a part at a time, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.<br>
 Press Escape to switch sides.</p>
-<p class="touch-only">Left to themselves the two fight each other. Tap Play, or the picture, and they stop. Then tap a swordsman to take him over. Drag a finger across the picture to step him. Drag up or down to move the shadow of his sword to the next guard. Tap him to cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second tap cuts back. Tap a guard below to cut straight to it. A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point: it is a touch if that part passes over the other man on its way. His sword in its way stops it, anywhere along his blade, as it lies or as it goes to a guard. The man whose sword stops a cut gives ground, a step for a small cut and up to three for a big one, unless he is cutting himself. He will put it there when he can, and a cut he has just seen he nearly always stops. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust.
+<p class="touch-only">Left to themselves the two fight each other. Tap Play, or the picture, and they stop. Then tap a swordsman to take him over. Drag a finger across the picture to step him. Drag up or down to move the shadow of his sword to the next guard. Tap him to cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second tap cuts back. Tap a guard below to cut straight to it. A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point: it is a touch if that part passes over the other man on its way. His sword in its way stops it, anywhere along his blade. Your own cut covers you: for as long as your sword is on its way it stops whatever crosses the path of the cut, so a big cut covers more. The man whose sword stops a cut gives ground, a step for a small cut and up to three for a big one. Your man gives none while he is cutting. The other man does, to a bigger cut than his own. He will put it there when he can, and a cut he has just seen he nearly always stops. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust.
 The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. Tap the other man to switch sides. The other man goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.</p>
 </div>
 <h2><span class="mouse-only">The mouse map</span><span class="touch-only">The guards</span></h2>
@@ -589,6 +591,9 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       'Keep the sword between you and him.', 'He has had worse from his barber.'],
     some: ['You made him work for it.', 'He will remember you.', 'A good fight, apart from the ending.', 'Not bad, for a dead man.',
       'He is sweating, at least.', 'You lost, but he is limping.'],
+    pair: ['Two of them. We counted twice.', 'We did not think that could be done.', 'One against two, and the one walks home.',
+      'Next time we send three.', 'They came in together. They are leaving together.', 'Marozzo would buy you a drink.',
+      'Both of them. Show us that again.', 'Two swords were not enough. Noted.', 'We will need a bigger book.'],
     close: ['So close.', 'One more would have done it.', 'He was nearly as dead as you.', 'Agonising. Mostly for you.',
       'We almost had to change the verdict.', 'He is not sure he won either.'] };
   // Of two men the three say "they" (Paul, 2026-12-10, of a bout against the new challenger: "When there are two
@@ -628,6 +633,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     var he = his.life;
     function hits(n) { return n + (n === 1 ? ' hit' : ' hits'); }
     if (!me && !he) return word('both');
+    if (me && sides.length > 2) return (me === mine.full ? 'Not a mark on you. ' : 'You took ' + hits(mine.full - me) + '. ') + word('pair');     // he has beaten two
     if (me === mine.full) return word('clean');
     if (me) return 'You took ' + hits(mine.full - me) + '. ' + word(me > 3 ? 'well' : me > 1 ? 'hurt' : 'barely');
     if (he === his.full) return 'You landed no hits. ' + word('none');
@@ -775,7 +781,28 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     setTimeout(function () { s.name.textContent = caption(s); s.name.classList.remove('off'); }, 300);
   }
   function caption(s) {                  // under each man: his guard, or what he is doing in his assalto, or how the bout ended
-    return !over && s.life ? (s.doing || NAMES[s.at]) + (aim && s === sides[held] ? ' → ' + NAMES[aim] : '') : s.life ? 'wins the bout' : 'is beaten';
+    if (!over && s.life) return (s.doing || NAMES[s.at]) + (aim && s === sides[held] ? ' → ' + NAMES[aim] : '');
+    if (over && called && s === sides[held] && called !== DOUBLE) return s.life && sides.length > 2 ? 'You beat two!' : called;      // the visitor's man: see THE END
+    return s.life ? 'wins the bout' : 'is beaten';
+  }
+  // THE END (Paul, 2026-12-11 22:41: "for 'is beaten' and 'wins the bout', we need to make it more clear such as 'you
+  // win!' and you lose, ala capcom"). When a bout the visitor has played is over he is told so across the top of the
+  // picture, in the block the new challenger was announced in (shout), and the same words stand under his man. The
+  // other man's still say that he wins the bout or is beaten, as both do when nobody is playing. When both are beaten
+  // at once it says what Street Fighter II says of that (mine).
+  // And of a bout against two (Paul, 22:53: "if I win the bout in the advanced two on one mode, vary the wording of the
+  // judges and my 'you win' / 'wins the bout' text. this is really really hard!"): across the top it is one of BOTH,
+  // under his man "You beat two!", and the three have words of their own for it (WORDS.pair). None of those are Paul's.
+  var DOUBLE = 'Double K.O.', BOTH = ['You beat them both!', 'Two down!', 'One against two!'], called = null;
+  function ended() {                     // what the end of the visitor's bout is called
+    if (!sides[held].life) return rivals().length ? 'You lose' : DOUBLE;
+    return sides.length > 2 ? BOTH[Math.floor(Math.random() * BOTH.length)] : 'You win!';
+  }
+  function shout(words) {                // across the top of the picture, until the two are let go
+    if (banner) banner.remove();
+    banner = duel.insertBefore(document.createElement('b'), sides[0].button);
+    banner.className = 'banner end';
+    banner.textContent = words;
   }
   function label(i) {
     var s = sides[i];
@@ -823,6 +850,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   }
   function hold(i) {
     shade(null);
+    if (banner) banner.remove();         // what the last bout's end was called
+    called = null;
     dismiss();                           // a challenger goes, and the two are as they were
     seen = []; pointed = null;
     var was = held, fought = demo;
@@ -1020,6 +1049,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   function dismiss() {
     if (sides.length < 3) return;
     var s = sides.pop();
+    if (turn > 1) turn = 0;              // it was his move: there is no such man now
     clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
     Object.keys(s.imgs).forEach(function (key) { s.imgs[key].remove(); });
     s.wounds.remove(); s.button.remove();
@@ -1124,10 +1154,10 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     var ex = bx - ax, ey = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
     return Math.sqrt((x - ax - u * ex) * (x - ax - u * ex) + (y - ay - u * ey) * (y - ay - u * ey));
   }
-  function reach(i, mine, theirs, nearer, moving) {   // moving: his blade where it is on its way to his guard (see IN THE WAY)
+  function reach(i, mine, theirs, nearer) {
     var j = foe(i), faced = sides[i].side !== sides[j].side, sign = faced ? -1 : 1;
     theirs = theirs || sides[j].at;
-    var b = typeof mine === 'object' && mine ? mine : BLADES[mine || sides[i].at], his = moving || BLADES[theirs];
+    var b = typeof mine === 'object' && mine ? mine : BLADES[mine || sides[i].at], his = BLADES[theirs];
     // two who face each other: a point x across in my picture is gap - x across in his. Behind a man who has his back
     // to me (A NEW CHALLENGER) my picture is the same way round as his, and gap is how far back from it mine is
     var gap = faced ? SPAN - STEP * WIDE * (sides[i].steps + sides[j].steps + (nearer || 0)) : STEP * WIDE * (sides[i].steps + (nearer || 0) - sides[j].steps);
@@ -1247,10 +1277,45 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // QUICKLY after the cut and is still on its way when the cut lands, would stop less than it did). So what was
   // stopped is still stopped, but for a few cuts in a thousand: a cut is followed in finer steps while the other
   // sword moves. By script, of blows begun 150 ms into a man's cut, one in seven fewer reach him and one in five fewer
-  // his hands. A man whose sword stops a cut as he cuts is not driven back (BEATEN BACK).
+  // his hands. Of a man whose sword stops a cut as he cuts, see THE BIGGER CUT.
+  // THE LINE (Paul, 2026-12-11 22:38, of that: "the larger cuts dont feel any different yet. this makes the advanced
+  // mode of 1 v 2 impossible"). The sword on its way stopped only what met it where it was at that moment, and two
+  // swords that cross each other's paths seldom do that: one is past before the other comes. So the visitor's man
+  // has more: for as long as his sword is on its way it stops whatever crosses the path of his cut, anywhere on it
+  // (trail: the sword every WAY its point goes; clash: where a blade comes on the strong of any of those). That is
+  // the swish as it is drawn, and a big cut has a big one. A blade that lies in that path already is stopped at
+  // once: it need not come off and on again, as it must with a sword at rest, for his sword is coming through where
+  // it is. By script, of blows begun 150 ms into his cut that would touch him if he stood in the guard he is cutting
+  // to, 27 in 100 still touch him when his cut is a big one (a point that goes 800 or more), 33 when it is a middle
+  // one and 42 when it is small; with the sword as it was at that moment alone it was 80, 85 and 84.
+  // Mine, all of it: that it is the whole path, the part the sword has not yet come to as well as the part it has
+  // left; and that only the visitor's man has it. With both men so covered, a player by script who made a big cut
+  // every 800 ms was touched a third less often and touched the other man half as often, since most of his cuts
+  // met the path of some move of the assalto. The other man's sword stops on its way what it did (IN THE WAY), and
+  // he has his answer besides.
   function wielded(j, when) {            // swordsman j's blade at a moment, if it is on its way to his guard; null when it is there
     var s = sides[j], part = s.was && s.was !== s.at ? (when - s.since) / SWING : 1;
     return part >= 1 ? null : between(s.was, s.at, Math.max(part, 0)).blade;
+  }
+  var WAY = 24;
+  function trail(j) {                    // swordsman j's sword all along the cut he is making
+    var s = sides[j], n = Math.max(1, Math.ceil(between(s.was, s.at, 0).far / WAY)), all = [];
+    for (var k = 0; k <= n; k++) all.push(between(s.was, s.at, k / n).blade);
+    return all;
+  }
+  function clash(i, b, blades) {         // where swordsman i's blade b comes on the part of any of the other's blades that stops it, or null
+    var j = foe(i), faced = sides[i].side !== sides[j].side, sign = faced ? -1 : 1, share = pointing ? STOUT : STRONG;
+    var gap = faced ? SPAN - STEP * WIDE * (sides[i].steps + sides[j].steps) : STEP * WIDE * (sides[i].steps - sides[j].steps);      // as in reach
+    var ax = gap + sign * b[0], ay = b[1], dx = sign * (b[2] - b[0]), dy = b[3] - b[1];
+    for (var p = 0; p < blades.length; p++) {
+      var his = blades[p], ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;
+      for (var t = 0; t <= 1.001; t += 0.04) {
+        var x = ax + t * dx, y = ay + t * dy, u = Math.max(0, Math.min(share, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
+        var px = his[0] + u * ex, py = his[1] + u * ey;
+        if ((x - px) * (x - px) + (y - py) * (y - py) <= PARRY * PARRY) return [(x + px) / 2, (y + py) / 2];
+      }
+    }
+    return null;
   }
   var SLICE = 80, SOON = 400;
   // theirs: a guard the other man might take, to ask what it would do; was, at: a cut of his, if not his last, and when it began
@@ -1260,18 +1325,20 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     was = was || s.was; at = at || s.at;
     if (!was || was === at) return null;
     var his = !theirs && wielded(j, began) ? between(sides[j].was, sides[j].at, 0).far : 0;      // his sword is on its way as this cut begins
-    var far = between(was, at, 0).far, looks = Math.max(8, Math.ceil(Math.max(far, his) / FINE));
+    var far = between(was, at, 0).far, looks = Math.max(8, Math.ceil(Math.max(far, his) / FINE)), path = his && j === held ? trail(j) : null;
     function look(k) {                   // my blade k looks on, against his guard and against his sword as it goes
       var blade = k ? between(was, at, k / looks).blade : BLADES[was], all = reach(i, blade, theirs);
-      var going = his ? wielded(j, began + k / looks * SWING) : null;
-      all.going = going ? reach(i, blade, null, 0, going).strong : null;      // where his sword stops mine as it goes
+      var when = began + k / looks * SWING, going = his ? wielded(j, when) : null;
+      // where his sword stops mine as it goes: where it is; or, the visitor's man's, all along its cut once that has begun (see THE LINE)
+      all.lined = !!going && !!path && when >= sides[j].since;
+      all.going = going ? clash(i, blade, all.lined ? path : [going]) : null;
       return all;
     }
     var first = look(0), on = !!first.hit, bound = !!first.firm, caught = !!first.going, drawn = 0, kept = null, long = 0;
     for (var k = 1; k <= looks; k++) {
       var now = look(k);
       if (!now.firm) bound = false; else if (!bound) return { block: now.firm, part: k / looks };
-      if (!now.going) caught = false; else if (!caught) return { block: now.going, part: k / looks };
+      if (!now.going) caught = false; else if (!caught || now.lined) return { block: now.going, part: k / looks };
       if (!now.hit) on = false;
       else if (!on) return { hit: now.hit, part: k / looks };
       else if (now.firm || now.going) { kept = kept || now.firm || now.going; long += far / looks; }      // across him, but along his sword
@@ -1285,10 +1352,11 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     if (calm) return;
     var s = sides[mover], rival = foe(mover), cut = sweep(mover), push = !(cut && cut.hit) ? lunge(mover) : null;
     var stopped = !(push && push.hit) && cut && cut.block;       // a thrust that gets home is no cut, and the weak of his blade does not stop it
-    if (!parrying) s.swung = Date.now();         // he is cutting (see BEATEN BACK)
+    if (!parrying) { s.swung = Date.now(); s.heft = between(s.was, s.at, 0).far; }      // he is cutting, and how big a cut (see BEATEN BACK)
     swish(mover, stopped ? cut.part : 1);
     var was = s.was, at = s.at, began = s.since;         // this cut lands, whatever he does with his sword meanwhile
-    if (stopped) setTimeout(function () { spark(rival, stopped); beaten(rival, between(was, at, 0).far); }, cut.part * SWING * 0.8);
+    var mine = !parrying;                        // a sword put in the way of a cut drives nobody back
+    if (stopped) setTimeout(function () { spark(rival, stopped); if (mine) beaten(rival, between(was, at, 0).far, mover); }, cut.part * SWING * 0.8);
     else if (!parrying) thrust(mover, push);
     if (!cut || !cut.hit || parrying) return;            // a sword put in the way of a cut does not wound (see HE ANSWERS)
     s.landing = setTimeout(function () { land(mover, was, at, cut.hit, began); }, SWING);
@@ -1374,7 +1442,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   function land(i, was, at, hit, began) {    // was, at, began: the cut that is landing (a thrust has none); hit: where it was going to touch
     var j = foe(i), on = live() && sides[j].life > 0, s = sides[i], met = on && (was ? sweep(i, null, was, at, began) : lodge(i, hit)) || {};
     if (was && hit && !met.block && !met.hit && on) met = { hit: hit };      // he only moved: it lands where it was going
-    if (met.block) { spark(j, met.block); if (was) beaten(j, between(was, at, 0).far); }
+    if (met.block) { spark(j, met.block); if (was) beaten(j, between(was, at, 0).far, i); }
     if (met.hit && Date.now() - s.scored > SOON) { blot(j, met.hit); score(i, j); }
   }
   // BEATEN BACK (Paul, 2026-12-09 22:39: "sometimes I wonder if, when I do a cut and it hits their thrust, it should
@@ -1389,11 +1457,34 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // `far`, about a blade and a third), and a step more for each HEFT more, up to MOST. So a small change of guard
   // drives him a step, as every cut did, and a cut from over the head or from behind drives him three, which is one
   // of the assalto's strides. The whole cut is counted, wherever on its way it was stopped (mine).
+  // THE BIGGER CUT (Paul, 2026-12-11 22:38, of that: "the larger cuts dont feel any different yet. this makes the
+  // advanced mode of 1 v 2 impossible"). By script they seldom drove anybody: every move of the other man's assalto is
+  // a cut of his, he makes one within a second or so of each of the visitor's, and for BUSY after it he was not to be
+  // driven. In three bouts of big cuts played by script his sword stopped the visitor's 43 times, and 35 of them found him
+  // cutting and drove him nowhere. So now the other man, cutting, is driven by a bigger cut than his own, as far as
+  // a cut would drive him whose point went only as much farther as this one's does than his: a cut from over the
+  // head into a small change of guard still drives him three, into a cut nearly its own size one, and into a bigger
+  // one not at all. And when it is his cut that is stopped, by the sword of a man who is making a bigger one, he is
+  // driven by as much as that one is bigger: of two cuts made at once the smaller gives way. It holds for the man
+  // behind the visitor's as for the man in front, and for both of the two left to themselves.
+  // The visitor's man is as he was: while he cuts he is not driven back, whatever the size of the other's cut
+  // (Paul's rule of 2026-12-09, above). Mine: that the rule is kept for him alone.
+  // A sword put in the way of a cut (answer) still drives nobody.
   var BUSY = SWING + QUICKLY, parrying = false, HEFT = 400, MOST = 3;
-  function beaten(i, size) {             // size: how far the point of the cut he stopped goes
+  function weigh(size) {                 // the steps a cut drives a man who stops it: size is how far its point goes
+    return Math.min(MOST, 1 + Math.floor((size || 0) / HEFT));
+  }
+  function beaten(i, size, by) {         // swordsman i's sword has stopped a cut of that size, of swordsman `by`
     var s = sides[i];
-    if (!live() || Date.now() - (s.swung || 0) < BUSY) return;
-    for (var n = Math.min(MOST, 1 + Math.floor((size || 0) / HEFT)); n > 0 && s.steps > -room() && !crowded(i, s.steps - 1); n--) place(i, s.steps - 1);
+    if (!live()) return;
+    if (Date.now() - (s.swung || 0) < BUSY) {    // he is cutting: the smaller cut of the two gives way, by as much as it is smaller; never the visitor's man
+      if (size > s.heft) { if (i !== held) driven(i, size - s.heft); }
+      else if (size < s.heft && by !== held && sides[by].life) driven(by, s.heft - size);
+    } else driven(i, size);
+  }
+  function driven(i, size) {             // he gives the ground that a cut of that size takes, as far as he has room
+    var s = sides[i];
+    for (var n = weigh(size); n > 0 && s.steps > -room() && !crowded(i, s.steps - 1); n--) place(i, s.steps - 1);
   }
   // `at` is in swordsman i's picture, which may have walked; the sparks go on top of both men.
   var sparked = 0;
@@ -1455,6 +1546,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       }
     } else if (sides[0].life && sides[1].life) return;
     over = true;
+    called = held !== null ? ended() : null;
     shade(null);
     if (mob) tableau();
     sides.forEach(function (s) { pips(s); });
@@ -1479,6 +1571,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
       else { show(i, lost()); wear(s); }                                  // the beaten man, his sword trailing behind him
       s.name.textContent = caption(s);
     });
+    if (called) shout(called);
     backing = setTimeout(retreat, 300);
     ending = setTimeout(function () { if (demo) spar(); else hold(null); }, demo ? 7000 : 12000);     // left to themselves, they begin again
   }
