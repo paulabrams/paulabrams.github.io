@@ -1,0 +1,1986 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The weapons · Play with Swords</title>
+<meta name="description" content="A bout with Achille Marozzo's weapons, the spadone, the sword alone, the sword and buckler and the sword and dagger, in his woodcuts of 1536.">
+<meta name="robots" content="noindex">
+<!-- The weapons (Paul, 2026-12-13: "another sword game mode based on the current game. pressing space will change weapons";
+     a page of its own, not linked until he is happy with it). A copy of the long game (gioco-lungo.html), with each man's weapon:
+     see THE WEAPONS and HIS WEAPON in the script. -->
+<!-- The long game (Paul, 2026-12-06: "add a new full page for the game. let me go there after I win a bout"; its address is the
+     name in Italian). It began as a copy of the home page's game (index.html): the script below is that game with the mouse map,
+     and with blows that take a moment to land (SWING). -->
+<!-- the mark: the top half of Marozzo's guardia di testa. Made by tools/home_icons.py in the hema repo -->
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#f2e8d0">
+<style>
+:root { --ink:#2b2118; --paper:#f2e8d0; --red:#8c2f1e; --muted:#6b5a45; --blue:#2f66b3; }
+* { box-sizing: border-box; }
+body { margin:0; overflow-x:hidden; background:var(--paper); color:var(--ink);
+  font-family: "EB Garamond", Garamond, Georgia, serif; font-size:19px; line-height:1.5; }
+/* the game has the page: as wide as lets the two be seen whole above the fold, with room left at each side of
+   the window for a man to back away into (see room() in the script) */
+main { width:min(64vw, calc((100vh - 298px) * 1.6528 + 48px)); min-width:min(100%, 720px); max-width:1100px; margin:0 auto; padding:18px 24px 80px; }
+/* the breadcrumb is the one the primers' pages have (marozzo/style.css: Paul, 2026-12-10, "make sure you're handling
+   the breadcrumb in the same way between the primo assalto, second assalto, and this game page"): the same words, at
+   the top left, in the page's own type with the link in red. The page's name stands on the same line at the right,
+   to keep the two men above the fold; on a narrow screen it goes under */
+header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 1.5em; margin-bottom:10px; }
+header p { margin:0; white-space:nowrap; }
+.crumbs a { color:var(--red); }
+.crumbs .arm { font:inherit; color:var(--red); background:none; border:0; border-bottom:1px dotted var(--red); padding:0; cursor:pointer; }
+.crumbs .arm::after { content:" ▸"; font-size:.8em; }
+header .name { font-size:.8em; color:var(--muted); }
+header .title { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, serif; text-transform:uppercase; letter-spacing:.11em; color:var(--ink); margin-right:.9em; }
+
+/* two fencers who stand where they are and answer each other's guards. Each picture has room behind the man
+   for a sword that points back (in the game below), and that room hangs out past the sides */
+.duel { position:relative; width:100%; aspect-ratio: 2380 / 1440; }
+.duel img { position:absolute; bottom:0; height:100%; width:auto; opacity:0;
+  transition: opacity .35s ease-in-out, translate .25s ease-out; user-select:none; pointer-events:none; }
+.duel img.on { opacity:1; }
+/* the shadow: his sword in the guard he means to cut to, and in the air the way his point will go there (.way)
+   and the way a blade has just gone (g: a piece of it after another, each soon gone) */
+.duel img.ghost { opacity:.5; transition: translate .25s ease-out; animation: ghost .18s ease-out; }
+@keyframes ghost { from { opacity:0; } }
+.duel svg.air { position:absolute; left:0; top:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.air .way { fill:none; stroke:var(--ink); stroke-width:2.5; stroke-dasharray:3 9; stroke-linecap:round; opacity:.45; }
+.air g path { fill:var(--ink); opacity:0; animation: swish .5s ease-out both; }
+@keyframes swish { 10% { opacity:.2; } to { opacity:0; } }
+.air g path.keen { animation-name: keen; }      /* the part of the blade that wounds */
+@keyframes keen { 10% { opacity:.3; } to { opacity:0; } }
+@media (prefers-reduced-motion: reduce) { .air g { display:none; } .duel img.ghost { animation:none; } }
+.duel .left { left:-15.13%; }
+.duel .right { right:-15.13%; transform:scaleX(-1); }
+.duel button { position:absolute; top:0; bottom:0; width:50%; margin:0; padding:0; border:0;
+  background:none; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.duel button.left { left:0; }
+.duel button.right { right:0; transform:none; }
+.duel button { touch-action:manipulation; }
+.duel.playing button { touch-action:none; cursor:crosshair; }    /* a finger on the picture moves the swordsman, not the page */
+.duel button:focus-visible { outline:1px dashed var(--muted); outline-offset:-4px; }
+/* where a sword has touched a swordsman: red under his ink, as if printed first. It stays a few seconds */
+.duel .wounds { position:absolute; bottom:0; height:100%; aspect-ratio: 1790 / 1440; pointer-events:none; }
+.wounds i { position:absolute; width:4.5%; aspect-ratio:1; margin:-2.25% 0 0 -2.25%; background:var(--red); opacity:.85;
+  border-radius: 58% 42% 55% 45% / 47% 60% 40% 53%; filter:url(#blot); animation: blot .2s ease-out;
+  transition: opacity 1.4s ease-in; }
+.wounds i::after { content:""; position:absolute; left:92%; top:66%; width:30%; height:30%; border-radius:50%; background:inherit; }
+.wounds i.gone { opacity:0; }
+@keyframes blot { from { scale:.2; opacity:0; } }
+/* where one blade stops the other: a few small blue sparks fly out from the spot and are gone */
+.spark { position:absolute; width:0; height:0; pointer-events:none; }
+.spark i { position:absolute; left:0; top:-1.5px; width:.6em; width:1.9cqw; height:3px; border-radius:1.5px; background:var(--blue);
+  transform-origin:0 50%; animation: spark .55s ease-out forwards; }
+@keyframes spark { from { opacity:1; } 55% { opacity:1; } to { transform: translateX(230%) scaleX(.2); opacity:0; } }
+.guards { display:flex; justify-content:space-between; gap:1em; margin:.5em 0 0; min-height:3em;   /* two lines: what the other man is doing can be long */
+  font-style:italic; font-size:.8em; color:var(--muted); }
+.guards span { max-width:70%; transition: opacity .3s ease-in-out; }
+.guards .right { text-align:right; }
+.guards span.off { opacity:0; }
+.guards span.mine { color:var(--red); }      /* the swordsman a visitor has taken over */
+/* each man's six hit points, shown while somebody plays: a red heart each, as a printer's ornament a little
+   unevenly inked (Paul, 2026-12-06: "use printing press style hearts"), and its outline once it is lost */
+.points { display:flex; justify-content:space-between; height:1em; margin:.4em 0 0; font-size:.8em;
+  opacity:0; transition: opacity .3s ease-in-out; }
+.points.on { opacity:1; }
+.points span.last i:not(.lost) { animation: last .8s ease-in-out infinite; }   /* a man's one heart left */
+@keyframes last { 50% { opacity:.15; } }
+.points span { display:flex; gap:.22em; filter:url(#pressed); }
+.points i { width:1.1em; height:1em; background:var(--red); transition: background-color .3s ease-in, opacity .3s ease-in;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.points i.lost { background:var(--muted); opacity:.6; -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 18'%3E%3Cpath d='M10 17.4C8.6 15.6 1 11.2 1 5.6 1 2.6 3.1.8 5.5.8 7.6.8 9.2 2 10 4 10.8 2 12.4.8 14.5.8 16.9.8 19 2.6 19 5.6 19 11.2 11.4 15.6 10 17.4Z' fill='none' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E"); }
+/* when a bout is over, the three men of Marozzo's first woodcut stand between the two and give the score */
+.duel img.judges { left:50%; bottom:14%; height:68%; transform:translateX(-50%); transition: opacity .6s ease-in-out; }
+.duel.over img.judges { opacity:1; transition-delay:1s; }      /* once the two have backed away */
+.wounds i.kept { animation:none; }           /* the beaten man's blots, which stay on him */
+/* the verdict stands on the line of the two men's names, between them, while the three are there (Paul, 2026-12-08:
+   "the judge lines might look better if they were on the same line as the stance names"; before that it stood in
+   the picture, under the three). On a narrow screen it is below, in the line to the visitor */
+.guards { position:relative; }
+.guards .ruling { position:absolute; left:50%; top:0; width:calc(100% - 13.5em); max-width:none;      /* clear of "wins the bout" on either side */
+  transform:translateX(-50%); text-align:center;
+  color:var(--ink); pointer-events:none; }
+.ruling > * { animation: say .6s ease-in 1.1s backwards; }
+.ruling button, .ruling a { pointer-events:auto; font:inherit; color:var(--red); background:none; border:0;
+  padding:0 .3em; margin-left:.4em; cursor:pointer; text-decoration:underline; text-underline-offset:.18em; }
+/* a line to the visitor who plays: a word of Marozzo's on his enemy, and what to say to one who has lost */
+.say { min-height:2.8em; margin:.9em 0 0; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
+.say > * { animation: say .5s ease-in; }
+.say small { font-size:.85em; font-style:normal; letter-spacing:.04em; margin-left:.5em; }
+.say button, .say a { font:inherit; color:var(--red); background:none; border:0; padding:0 .3em; margin-left:.4em; cursor:pointer;
+  text-decoration:underline; text-underline-offset:.18em; }
+@keyframes say { from { opacity:0; } }
+/* the play button, while the two fight each other with nobody playing (Paul, 2026-12-10: "an old-school arcade-style
+   play button"): a block of red that blinks on and off as "press start" does, and goes down when it is pressed */
+.say button.play { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, serif; font-style:normal; font-size:1.15em; line-height:1.4;
+  text-transform:uppercase; letter-spacing:.3em; text-decoration:none; color:#fbf6ea; background:var(--red);
+  border:2px solid var(--ink); border-radius:3px; padding:.25em .7em .25em 1em; margin:0; box-shadow:3px 3px 0 var(--ink);
+  animation: coin 1.1s steps(1) infinite; }
+.say button.play::before { content:""; display:inline-block; margin-right:.75em; border-left:.6em solid currentColor;
+  border-top:.4em solid transparent; border-bottom:.4em solid transparent; }
+.say button.play:hover, .say button.play:focus-visible { animation:none; }
+.say button.play:active { translate:2px 2px; box-shadow:1px 1px 0 var(--ink); }
+@keyframes coin { 55% { opacity:.2; } }
+/* A NEW CHALLENGER (see the script): a third man comes in behind the visitor's, who then stands in the middle with his
+   name and his hearts under him. The line that says so is the play button's kind of thing */
+.duel img.snap, .duel .wounds.snap { transition:none; }      /* a man who turns about does not slide there */
+.guards .mid { position:absolute; left:50%; top:0; max-width:40%; transform:translateX(-50%); text-align:center; }
+.guards.mob > .left, .guards.mob > .right { max-width:28%; }
+/* THE END, as an arcade says it (see the script): the visitor is told he has won or lost in the play button's kind of thing */
+.duel .banner.end { top:2%; font-size:clamp(1em, 4.4vw, 1.7em); letter-spacing:.26em; }
+.duel .banner { position:absolute; left:50%; top:3%; transform:translateX(-50%); white-space:nowrap; pointer-events:none;
+  font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, serif; font-weight:normal; font-size:1.25em; line-height:1.4;
+  text-transform:uppercase; letter-spacing:.22em; color:#fbf6ea; background:var(--red); border:2px solid var(--ink);
+  border-radius:3px; padding:.25em .8em .25em 1em; box-shadow:3px 3px 0 var(--ink); animation: coin .45s steps(1) 7; }
+/* a swordsman who has been taken over walks toward the other or away, a step at a time (see the script) */
+@supports (translate: 1cqw) { body { overflow-x:clip; } .duel { container-type:inline-size; }
+  .duel .m0 { --at: var(--m0, 0); } .duel .m1 { --at: var(--m1, 0); } .duel .m2 { --at: var(--m2, 0); }      /* each man's own steps */
+  .duel img.left, .duel .wounds.left { translate: calc(var(--at, 0) * 3cqw); }
+  .duel img.right, .duel .wounds.right { translate: calc(var(--at, 0) * -3cqw); } }
+@media (prefers-reduced-motion: reduce) { .duel img, .guards span, .points, .points i { transition:none; } .wounds i, .spark i, .say > *, .ruling > *, .points span.last i, .duel .banner { animation:none; } }
+
+@font-face { font-family:"Fell Canon"; src:url(IMFeFCrm28P.ttf) format("truetype"); font-style:normal; font-display:swap; }
+/* under the game: how to play it. The keys, then the mouse map: a picture of every guard, set out as the pointer finds
+   them over the game, with the one the visitor's man is in marked red. Turned round for the right-hand man */
+.how { margin-top:36px; }
+.keys { display:flex; gap:24px; align-items:center; max-width:780px; margin:0 auto; }
+.keys p { margin:0; font-size:.9em; line-height:1.55; }
+kbd { display:inline-block; min-width:1.5em; padding:0 .35em; border:1px solid var(--ink); border-radius:3px; background:#fbf6ea;
+  font:inherit; font-size:.85em; line-height:1.45; text-align:center; box-shadow:1px 1px 0 var(--ink); }
+.pad { display:grid; grid-template-columns:repeat(3, 2em); gap:5px; flex:none; }
+.pad kbd { min-width:0; font-size:1em; line-height:1.9; }
+.pad .w { grid-column:2; }
+.pad .a { grid-column:1; }
+.how a { color:inherit; }
+.how h2 { font-family:"Fell Canon", "EB Garamond", Garamond, Georgia, serif; font-weight:normal; font-size:1.05em; letter-spacing:.09em;
+  text-transform:uppercase; text-align:center; margin:44px 0 .35em; }
+.how .lead { margin:0 auto 1.1em; max-width:36em; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
+.map { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; max-width:780px; margin:0 auto; }
+.map.flip { direction:rtl; }
+.map button { margin:0; padding:4px 2px 5px; border:1px solid #d8ccb0; background:#fbf6ea; color:var(--muted); direction:ltr;
+  font:inherit; font-size:.72em; font-style:italic; line-height:1.2; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+.map button img { display:block; width:100%; height:auto; pointer-events:none; }
+.map.flip button img { transform:scaleX(-1); }
+.map button span { display:block; min-height:2.4em; }
+.map button.at { border-color:var(--red); color:var(--red); box-shadow:0 0 0 1px var(--red); }
+.map button.aim { border:1px dashed var(--red); color:var(--red); }      /* where the shadow is */
+/* over the map, where the visitor's man stands in it: at the line between the first column and the rest */
+.map > span { direction:ltr; padding:0 4px 3px; font-size:.72em; letter-spacing:.04em; color:var(--muted); text-align:center; white-space:nowrap; }
+.map .ahead { grid-column:span 4; text-align:left; border-left:2px solid var(--red); margin-left:-4px; padding-left:6px; }
+.map.flip .ahead { text-align:right; border-left:0; border-right:2px solid var(--red); margin:0 -4px 0 0; padding:0 6px 3px 4px; }
+.map .ahead b { margin-right:.6em; font-weight:normal; font-style:italic; color:var(--red); }
+.map.flip .ahead b { float:right; margin:0 0 0 .6em; }
+@media (hover:none) { .map > span { display:none; } }
+@media (hover:none) { .mouse-only, .pad { display:none; } }
+@media (hover:hover) { .touch-only { display:none; } }
+footer a { color:inherit; }
+footer { margin-top:80px; color:var(--muted); font-size:.85em; text-align:center; }
+@media (max-width: 480px) { .guards { min-height:4.5em; }    /* room for three lines */
+  .say { min-height:3em; }
+  main { padding:12px 14px 56px; } header { margin-bottom:6px; } .how { margin-top:24px; } .map { gap:3px; } .map button { font-size:.6em; } footer { margin-top:56px; } }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="worn" x="-5%" y="-20%" width="110%" height="140%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.035 0.05" numOctaves="2" seed="3" result="blot"/>
+<feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.75 1.32" result="mask"/>
+<feComposite in="d" in2="mask" operator="in"/></filter>
+<filter id="pressed" x="-5%" y="-15%" width="110%" height="130%">
+<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="11" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.09 0.12" numOctaves="2" seed="4" result="blot"/>
+<feColorMatrix in="blot" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.7 1.3" result="mask"/>
+<feComposite in="d" in2="mask" operator="in"/></filter>
+<filter id="blot" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.11" numOctaves="2" seed="5"/>
+<feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<main>
+<header><p class="crumbs"><a href="/">Play with Swords</a> · Marozzo · <button type="button" class="arm" aria-label="Change weapon">Spadone</button></p><p class="name"><span class="title">The weapons</span><i lang="it">le armi</i></p></header>
+<div class="duel">
+<div class="wounds left"></div><div class="wounds right"></div>
+<img class="left on" src="guard-pdfa.png" alt="" width="985" height="792" data-guard="pdfa">
+<img class="left" src="guard-pdfst.png" alt="" width="985" height="792" data-guard="pdfst">
+<img class="left" src="guard-pdfl.png" alt="" width="985" height="792" data-guard="pdfl">
+<img class="left" src="guard-cla.png" alt="" width="985" height="792" data-guard="cla">
+<img class="left" src="guard-croce.png" alt="" width="985" height="792" data-guard="croce">
+<img class="left" src="guard-faccia.png" alt="" width="985" height="792" data-guard="faccia">
+<img class="left" src="guard-testa.png" alt="" width="985" height="792" data-guard="testa">
+<img class="left" src="guard-intrare.png" alt="" width="985" height="792" data-guard="intrare">
+<img class="right on" src="guard-pdfa.png" alt="" width="985" height="792" data-guard="pdfa">
+<img class="right" src="guard-pdfst.png" alt="" width="985" height="792" data-guard="pdfst">
+<img class="right" src="guard-pdfl.png" alt="" width="985" height="792" data-guard="pdfl">
+<img class="right" src="guard-cla.png" alt="" width="985" height="792" data-guard="cla">
+<img class="right" src="guard-croce.png" alt="" width="985" height="792" data-guard="croce">
+<img class="right" src="guard-faccia.png" alt="" width="985" height="792" data-guard="faccia">
+<img class="right" src="guard-testa.png" alt="" width="985" height="792" data-guard="testa">
+<img class="right" src="guard-intrare.png" alt="" width="985" height="792" data-guard="intrare">
+<button class="left" type="button" aria-label="The left-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
+<button class="right" type="button" aria-label="The right-hand swordsman, in porta di ferro alta. Press for his next guard."></button>
+</div>
+<p class="guards"><span class="left" aria-hidden="true">porta di ferro alta</span><span class="ruling" aria-live="polite"></span><span class="right" aria-hidden="true">porta di ferro alta</span></p>
+<p class="points" aria-hidden="true"><span class="left"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="right"><i></i><i></i><i></i><i></i><i></i><i></i></span></p>
+<p class="say" aria-live="polite"></p>
+
+<section class="how">
+<div class="keys">
+<p class="pad" aria-hidden="true"><kbd class="w">W</kbd><kbd class="a">A</kbd><kbd>S</kbd><kbd>D</kbd></p>
+<p class="mouse-only"><b>To play.</b> Left to themselves the two fight each other, the left-hand man through Marozzo's first assalto and the right-hand man through his second. Press Play, or the picture, and they stop. Then press a swordsman to take him over.<br>
+<b>His feet.</b> <kbd>A</kbd> and <kbd>D</kbd> step him left and right, as the arrow keys do.<br>
+<b>His sword.</b> The mouse chooses a guard, and the shadow of his sword lies in it. <kbd>W</kbd> and <kbd>S</kbd> move the shadow to the next guard up or down. A click, or the Enter key, is a cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second click cuts back. <kbd>E</kbd> is a thrust: his point goes out on the line the mouse is on, high or low, to the guard that reaches farthest on it, and he takes a step in with it.<br>
+<b>His weapon.</b> The space bar changes it: the spadone, the sword alone, the sword and buckler, the sword and dagger, from Marozzo's plates. The other man takes up the same weapon when the bout begins. Only the sword parries and scores. Left to themselves, the space bar changes both men's.<br>
+<b>Touches.</b> A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point. It is a touch if that part passes over the other man on its way, or is drawn across him if it lay on him already. His sword in its way stops a cut, anywhere along his blade. Your own cut covers you: for as long as your sword is on its way it stops whatever crosses the path of the cut, so a big cut covers more. The man whose sword stops it gives ground, a step for a small cut and up to three for a big one. Your man gives none while he is cutting. The other man does, to a bigger cut than his own. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust. The dotted line is the way the cutting part of the blade will go. He will put his own sword in the way of a cut when he can, and a cut he has just seen he nearly always stops.<br>
+<b>The cross.</b> The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. From the side, or past a sword that points away, the hands are bare.<br>
+<b>The other man</b> goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, a part at a time, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.<br>
+Put the mouse behind your man and press <kbd>E</kbd> for a new challenger. Press Escape to switch sides.</p>
+<p class="touch-only">Left to themselves the two fight each other. Tap Play, or the picture, and they stop. Then tap a swordsman to take him over. Drag a finger across the picture to step him. Drag up or down to move the shadow of his sword to the next guard. Tap him to cut: his sword goes to the shadow, and the shadow stays where the sword was, so a second tap cuts back. Tap a guard below to cut straight to it. A cut scores, and so does a thrust. A blade cuts with about a third of its length, a little back from the point: it is a touch if that part passes over the other man on its way. His sword in its way stops it, anywhere along his blade. Your own cut covers you: for as long as your sword is on its way it stops whatever crosses the path of the cut, so a big cut covers more. The man whose sword stops a cut gives ground, a step for a small cut and up to three for a big one. Your man gives none while he is cutting. The other man does, to a bigger cut than his own. He will put it there when he can, and a cut he has just seen he nearly always stops. A sword that comes to rest with its point on him is a thrust. It touches with the last quarter of the blade, and only as he goes forward with it: a step in, or a guard that carries his point nearer the other man. Only the half of a blade nearest the hands stops a thrust.
+The cross of a sword keeps a blade off the hands when the blade comes at them along the sword. Tap the weapon's name at the top to change his weapon. Tap the other man to switch sides. The other man goes through Marozzo's <a href="/marozzo/primo-assalto.html">first assalto</a>, and what he is doing is written under him. Beat him and he goes through the <a href="/marozzo/secondo-assalto.html">second</a>. Go on winning and he breaks the rules.</p>
+</div>
+<h2><span class="mouse-only">The mouse map</span><span class="touch-only">The guards</span></h2>
+<p class="lead mouse-only">The map is centred on your man and goes with him as he steps. Put the mouse behind him and the shadow takes a guard of the first column. In front of him the other four run out toward the other man, as far as his point reaches. Up and down is how high his point is.</p>
+<p class="lead touch-only">Every guard, from the highest point to the lowest. The first column is the sword behind him or at his feet.</p>
+<div class="map"><span class="back">behind him</span><span class="ahead"><b>your man</b> in front of him, toward the other man</span></div>
+</section>
+
+<footer>
+© 2026 Paul Abrams. All rights reserved. <a href="mailto:paul@playwithswords.com">paul@playwithswords.com</a>
+</footer>
+</main>
+<script>
+(function () {
+  var NAMES = {pdfa: "porta di ferro alta", pdfst: "porta di ferro stretta", pdfl: "porta di ferro larga", cla: "coda longa e alta", croce: "guardia di croce", faccia: "guardia di faccia", testa: "guardia di testa", intrare: "guardia d'intrare",
+    // the rest of Marozzo's plates for this sword. The drills do not use them; the two go into them all the same (see kin)
+    megiaspada: "megia spada", cpdf: "cinghiara porta di ferro stretta", cpdfl: "cinghiara porta di ferro larga", cpdfa: "cinghiara porta di ferro alta", cls: "coda longa e stretta", cld: "coda longa e distesa", cll: "coda longa e larga", fianco: "guardia di fianco", beccesa: "becca cesa", gin: "guardia d'intrare non in largo passo", becpos: "becca possa", inastate: "guardia contra arme inastate",
+    // not a plate of his: our figure for the guard the first assalto ends in. The winner of a bout goes into it
+    piede: "guardia di piede",
+    // nor are these: our figures that have ended a bout (see WON and LOST), and one more that could end it
+    piede2: "guardia di piede", saluto: "porta di ferro alta, the feet together", spalla: "guardia di spalla"};
+  // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
+  // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
+  var RULES = {
+    'pdfa|pdfa': ['testa', 'cla'],      // he waits: lift the sword to cut, or thrust (drill VII)
+    'pdfa|testa': ['testa'],            // he goes high: go high too
+    'testa|testa': ['intrare'],         // both high: enter under it
+    'testa|intrare': ['faccia'],        // his point comes in: beat it with the true edge (drill IVa)
+    'intrare|faccia': ['pdfl'],         // beaten: half mandritto to the leg (drill IVa)
+    'intrare|testa': ['pdfl'],
+    'intrare|pdfa': ['cla'],            // crossed thrust from guardia d'intrare (drill IVa)
+    'pdfl|testa': ['faccia'],           // he cuts at the head: parry in guardia di faccia (drill IVb)
+    'faccia|pdfl': ['cla', 'testa'],    // parried: roverso fendente (drill IVb)
+    'faccia|testa': ['cla'],
+    'cla|testa': ['croce'],             // he cuts as the sword falls: parry in croce (drill Ia)
+    'pdfst|testa': ['croce'],
+    'testa|pdfa': ['pdfl'],             // he waits: the mandritto falls into porta di ferro larga (drill Ib)
+    'testa|faccia': ['pdfl'],           // the cut is parried and falls
+    'pdfl|pdfa': ['pdfst'],             // beat his sword, mandritto to the legs (drill III)
+    'pdfa|cla': ['cla'],                // he thrusts: beat it and thrust back (drill II)
+    'cla|cla': ['pdfst']                // then the falso to the hands (drills II and VII)
+  };
+  var BY_MINE = { croce: ['pdfa'] };    // out of croce with the falso, back to wait (drill Ia)
+  var BY_HIS = { pdfa: ['cla', 'testa'], testa: ['faccia', 'croce'], cla: ['testa'], pdfst: ['testa'],
+                 pdfl: ['testa'], croce: ['pdfa'], faccia: ['testa'], intrare: ['faccia'] };
+  var REST = { pdfa: 'testa', testa: 'pdfl', pdfl: 'pdfa', cla: 'pdfst', pdfst: 'pdfa', croce: 'pdfa',
+               faccia: 'cla', intrare: 'pdfl' };
+  // The drills say nothing of the other plates, so each is answered as the guard above that it is most like.
+  var LIKE = { megiaspada: 'cla', cpdf: 'pdfst', cpdfl: 'pdfl', cpdfa: 'pdfa', cls: 'cla', cld: 'testa', cll: 'pdfa',
+               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa', piede: 'pdfa', piede2: 'pdfa', saluto: 'pdfa', spalla: 'pdfa' };
+
+  // In a bout of the long game the other man does not answer by these tables: he goes through an assalto (see follow).
+  // ASSALTI begin: made by tools/home_assalto.py in the hema repo
+  var ASSALTI = [
+    { name: "first assalto", moves: [
+      [1, "testa", "", 0],
+      [1, "faccia", "Falso impuntato: a roverso begun, pommel left, thrust outside his sword", 1],
+      [1, "pdfl", "Wheeling mandritto to the head", 1],
+      [1, "faccia", "He attacks: parry with the true edge, thrust to his face", 0],
+      [1, "cla", "Roverso fendente to the head", 1],
+      [1, "croce", "He attacks again: cross the arms, point to his face", -1],
+      [1, "pdfa", "Rising falso dritto to the hands", -1],
+      [2, "cla", "Beat his falso thrust out with the false edge, crossed thrust to the face", 1],
+      [2, "pdfst", "He takes the bait: rising falso to his right hand", 1],
+      [2, "cpdf", "Then a tramazzone", 1],
+      [2, "croce", "He attacks: parry in croce", -1],
+      [2, "pdfl", "Rising falso to the hands", -1],
+      [3, "pdfa", "Rising falso: beat his sword strongly to your right", 0],
+      [3, "pdfst", "Mandritto tondo to the legs", 1],
+      [3, "faccia", "Recover, point to his face", -1],
+      [3, "cla", "He takes the bait: feign the parry, void, roverso fendente to the head", 0],
+      [3, "croce", "Defend", -1],
+      [3, "pdfa", "Rising falso dritto to the hands", -1],
+      [4, "cpdf", "Tramazzoncello threatens, without striking his sword", 1],
+      [4, "cpdfa", "Thrust in falso outside, above his sword, to his left temple", 0],
+      [4, "intrare", "Mandritto tondo to the legs, cuts through and enters", 0],
+      [4, "cla", "Crossed thrust over his sword to the face, inside on his left side", 1],
+      [4, "pdfl", "He beats it inward: half mandritto to his right leg", 0],
+      [4, "faccia", "Parry with the true edge", -1],
+      [4, "cla", "Roverso fendente", 0],
+      [4, "croce", "Defend", -1],
+      [4, "pdfa", "Rising falso dritto to the hands", -1],
+      [5, "cpdf", "Tramazzone beats his sword to your left, false edge", 1],
+      [5, "cpdfa", "Thrust in falso above his sword, same thumb grip", 0],
+      [5, "becpos", "He beats it: rising roverso ridoppio to the arms", 1],
+      [5, "pdfl", "Presa with the left hand, or: wheeling mandritto from crossed arms", 1],
+      [5, "cld", "Parry false edge rising, roverso sgualembrato to his right temple", 1],
+      [5, "cpdf", "Fugge e cruove, falso parry on an agile hop back", -2],
+      [5, "intrare", "Embellish: right turn (left foot drawn back to the right), left turn", 0],
+      [6, "faccia", "Falso manco: a roverso tondo turned over, pommel to your left, onto the false edge", 1],
+      [6, "cpdfa", "Feign an outside tramazzone to his head, from your right", 1],
+      [6, "cld", "Then let a roverso drop to his leg, pommel under your arm to your right, carry it through", 0],
+      [6, "croce", "Overhand crossed thrust to his face", -1],
+      [6, "pdfa", "Half turn of the hands, settle into porta di ferro alta", 0],
+      [7, "cla", "Crossed thrust outside his sword to his left temple", 1],
+      [7, "pdfst", "He opens: rising falso dritto to the hands", 1],
+      [7, "cpdf", "Then a tramazzone", 1],
+      [7, "pdfa", "Falso manco, withdraw the arms", -1],
+      [8, "", "Rising falso manco strikes his sword", 0],
+      [8, "faccia", "Mandritto tondo to the head", 1],
+      [8, "pdfst", "Mandritto tondo to the leg", 0],
+      [8, "gin", "Tira e intra, arms extended", -1],
+      [8, "cla", "Roverso fendente to the head", 0],
+      [8, "croce", "Thrust to the face", -1],
+      [8, "pdfa", "Rising falso with the leg lifted", -1],
+      [9, "cla", "Crossed thrust outside his sword to the face", 1],
+      [9, "faccia", "Uncross the arms over his sword, dritto traversato across the throat or face", 1],
+      [9, "cpdf", "A tramazzone with it", -1],
+      [9, "pdfl", "Beat his blow out with the false edge, mandritto sgualembrato to the face, tramazzone", 1],
+      [9, "faccia", "Parry", -1],
+      [9, "cla", "Roverso fendente to the head", 0],
+      [9, "croce", "Thrust to the face", -1],
+      [9, "pdfa", "Rising falso to the hands", -1],
+      [10, "intrare", "Embellish: raise the hands, point low, and yield", -1],
+      [10, "testa", "Right turn: roverso ridoppio", 0],
+      [10, "croce", "In the same tempo, the sword returns", -1],
+      [10, "intrare", "Left turn", 0],
+      [10, "cla", "Crossed thrust to the face, inside toward his right side, false edge on his true", 0],
+      [10, "cpdfl", "He beats it out: half mandritto to his right leg", 0],
+      [10, "cpdf", "Roverso sgualembrato to his right side", 0],
+      [10, "cpdfa", "Fugge e cruove to cover", 0],
+      [10, "testa", "Brandish the sword", -1],
+      [10, "", "Mandritto", -1],
+      [10, "piede", "Right turn, left foot back to the right; left turn, great step", -1]
+    ] },
+    { name: "second assalto", moves: [
+      [1, "testa", "", 0],
+      [1, "gin", "Falso dritto, thumb under, the blade a roof", 0],
+      [1, "faccia", "Falso manco, pommel left", 0],
+      [1, "gin", "Mandritto tondo to the leg", 0],
+      [1, "megiaspada", "He attacks head or leg: parry true edge", 0],
+      [1, "cla", "Feint a roverso of the half sword", 1],
+      [1, "gin", "Mandritto ridoppio of the half sword", 1],
+      [1, "cla", "A real roverso of the half sword", -2],
+      [1, "intrare", "Mandritto tondo parry", -1],
+      [2, "", "Mandritto tondo to the leg, rising thrust to his right temple, hands crossed over his sword", 2],
+      [2, "", "He raises his arms: mandritto tondo to his left temple", 0],
+      [2, "cpdf", "He answers: parry with a tramazzone", -2],
+      [2, "pdfst", "Tramazzoncello", 1],
+      [2, "intrare", "He answers: parry", -1],
+      [2, "cld", "Roverso", 0],
+      [2, "croce", "Return to croce", 0],
+      [2, "pdfa", "Uncross the arms", -1],
+      [3, "intrare", "Falso manco", 1],
+      [3, "", "Ponta incrosata, your false edge on his true edge", 1],
+      [3, "", "He raises to parry: duck under his sword, edge under his right arm (mandritto ridoppio)", 1],
+      [3, "", "Presa: left hand on his right arm, then the pommel to his face, or a cut to the back of his head", 0],
+      [3, "pdfl", "Fendente to the head", -1],
+      [4, "becpos", "Botta doppia: falso strongly to his sword, mandritto tondo to the leg", 1],
+      [4, "croce", "Roverso sgualembrato", 1],
+      [4, "becpos", "He attacks the head: parry with the falso", -1],
+      [4, "pdfa", "Falso manco", 0],
+      [5, "intrare", "Embellish: right turn, left turn", -1],
+      [5, "cld", "Roverso sgualembrato", 0],
+      [5, "", "He answers: fugge e cruove, back to coda longa e distesa", 0],
+      [5, "", "Gioco stretto: rising falso dritto to the hands", 0],
+      [5, "", "Feint another falso, ponta in falso impuntata over his sword, slice to the face; if he beats it out to his right, roverso to his right leg", 1],
+      [5, "gin", "He attacks: parry", -1],
+      [5, "croce", "Roverso impuntato", 0],
+      [5, "pdfl", "Fendente dritto", -1],
+      [6, "testa", "Through guardia di consentire", -1],
+      [6, "pdfa", "Float the play until he is in porta di ferro alta; take the same guard", 0],
+      [6, "", "Ponta incrosiata outside his right side, true edge on his false", 1],
+      [6, "", "He uncovers his left: presa, left arm round his sword, turn the hand onto his hilt", 0],
+      [6, "", "If he avoids it: two mandritti tondi, face then leg", 2],
+      [6, "intrare", "The second mandritto tondo enters, for your cover", -1],
+      [6, "", "Roverso trivellato", 0],
+      [7, "testa", "Embellish: roverso", 0],
+      [7, "croce", "In one tempo", -1],
+      [7, "intrare", "Left turn", -1],
+      [7, "testa", "Falso manco", -1],
+      [7, "", "Immediately", 0],
+      [7, "intrare", "Falso dritto", 0],
+      [7, "", "Mandritto tondo to the leg, rising thrust over his sword", 1],
+      [7, "faccia", "Mandritto tondo", 0],
+      [7, "", "Left hand at the half sword: force his sword down, roverso to face or neck", 0],
+      [7, "cpdf", "Left hand back on your own grip, back to faccia; if he does not wait, mandritto tondo to the leg", 0],
+      [7, "pdfst", "The same thrust and mandritto again, or a tramazzoncello", 1],
+      [7, "cld", "He attacks: defend with a thrust, kick to the stomach, roverso di megia spada", -1],
+      [7, "intrare", "Retreat, mandritto tondo, roverso trivellato", -1],
+      [8, "cll", "Into the wide tail", 0],
+      [8, "", "Falso del mandritto, tramazzone di becca possa, ridoppio, mandritto tondo intrante, all together", 0],
+      [8, "intrare", "He answers: retreat twice, roverso trivellato", -2],
+      [8, "testa", "Falseggiare, back to testa; he attacks: megio tempo, roverso", 0],
+      [8, "", "Drop and rise", 0],
+      [8, "faccia", "Mandritto", 0],
+      [8, "pdfst", "Tramazzoncello dritto", 0],
+      [8, "cls", "He attacks: tramazzoncello di roverso", 0],
+      [8, "", "He attacks: ponta sopra mano to the face", -1],
+      [8, "pdfl", "Roverso trivellato, entering with a ponta impuntata", 1],
+      [8, "pdfst", "He attacks: elza e tira, then mandritto to the leg or slice to the face, if he thrusts: under his sword, ponta in falso to the face", -2],
+      [9, "gin", "Raise the sword, left hand strong above", -1],
+      [9, "", "Feint roverso, mandritto tondo to the leg", 0],
+      [9, "", "Rising falso manco to the hands", 0],
+      [9, "intrare", "Embellish: right turn, left turn", -1],
+      [9, "cld", "Roverso", 0],
+      [9, "croce", "Rise", 0],
+      [9, "intrare", "Feint tramazzone, mandritto tondo to the leg", 0],
+      [9, "cpdfa", "Falso manco", 0],
+      [9, "gin", "He attacks: beat with the false edge, falso dritto", 1],
+      [9, "testa", "Retreat", -1],
+      [9, "faccia", "Mandritto tondo", 0],
+      [9, "cpdf", "If he draws away: feint to the head, slicing mandritto to the leg", 1],
+      [9, "pdfl", "Tramazzoncello", 0],
+      [9, "testa", "He attacks: rising falso", -1],
+      [9, "cpdf", "Mandritto", 0],
+      [9, "gin", "Feint megio mandritto to the face; he raises: roverso trivellato, ponta impuntata", 2],
+      [9, "pdfa", "Let it fall", -1],
+      [10, "intrare", "", 0],
+      [10, "", "Falso manco impuntato", 1],
+      [10, "", "He rises false to false: cross, point to the right of his face", 1],
+      [10, "", "He covers: two mandritti", 1],
+      [10, "", "Thrust from below to the right of his face", 1],
+      [10, "", "His falso meets yours: mandritto tondo intrante", 1],
+      [10, "", "Presa, or roverso di megia spada; if he retreats, mandritto to the leg", 1],
+      [10, "", "Feint falso manco impuntato, deceive his sword, drive the point to his left side, true edge to true edge", 0],
+      [10, "", "He covers: ridoppio mandritto to the arms, knock his sword with the lugs", 1],
+      [10, "", "Roverso de squilo, almost turning your back", 0],
+      [10, "cpdf", "Mandritto", 0],
+      [10, "", "Becca possa to the right of his face; he rises: ridoppio roverso, presa if you see fit", 1],
+      [10, "intrare", "", 0],
+      [10, "", "Falso manco striking his sword hard, roverso trivellato", 1],
+      [10, "faccia", "Falso manco, hitting his sword", 1],
+      [10, "intrare", "To the face, two mandritti", 0],
+      [10, "testa", "Falso filo manco", 0],
+      [10, "cld", "Roverso", 0]
+    ] }
+  ];
+  // ASSALTI end
+
+  // THE LONG GAME adds the mouse to the little game described here: see MAP below. Escape (not a click) lets the man go.
+  // It is one game, of cuts and thrusts (Paul, 2026-12-10: "I'm having a hard time with the two modes. I feel like
+  // maybe, instead of there being two modes, we just have the cut mode, but then apply the rules for when the point
+  // touches, even when you're in cut mode"; and when he had tried that as a third game beside the two: "Yep, that's
+  // better. We don't need multiple modes. Just go with that single mode. Now I got to figure out what spacebar should
+  // do"). For a day before that the page had two games, thrust and cut, and the space bar changed between them. Thrust,
+  // where the pointer was his point and a click parried, is gone, with its parry and its fugge e cruove.
+  // SHADOW: nothing moves the visitor's sword but a click or a tap; the pointer, and up and down, only choose the guard,
+  // and his sword is shown there faintly (see shade and cut). CUTS: a change of guard is a cut, for either man, and it
+  // is judged over the whole way the blade goes (see between, sweep and judge). THE THRUST: a change of guard whose cut
+  // does not touch, and a step in, are asked about as a thrust (see lunge). A blade at rest scores nothing. The space
+  // bar, which is said below to parry, brings a second man against the visitor and then turns his man about (see
+  // A NEW CHALLENGER), and the Enter key does what a click does.
+  // LEFT TO THEMSELVES the two fight each other (Paul, 2026-12-10: "Maybe on the homepage, we preserve the current mode
+  // where they just go through random guards, but on the game page, we can actually have them fight each other. They
+  // could just start doing that on their own and then stop when you click. And I think we need to have a play button,
+  // an old-school arcade-style play button. If you click on that, then it'll tell you to click on a fighter"). `demo`
+  // says that they are at it: see spar. The left-hand man goes through the first assalto and the right-hand man
+  // through the second, with hearts and touches as in a bout; when one is beaten the three come, and they begin again.
+  // Two solo forms side by side would seldom meet, so each begins NEAR steps in, they keep within KEEP steps of each
+  // other, and STRIKE of a man's moves are a blow at whatever is open (strike) in place of his assalto's next move.
+  // Under them is the play button (coin). A press on it, or on the picture, or the Enter key, stops them (hold(null)):
+  // they go back to their marks and to the guards of the little game, and the visitor is told to press a swordsman.
+  // If he does not within IDLE they fight again.
+  // The little game. A press on a swordsman takes him over. The arrow keys (or W A S D, or a finger
+  // dragged across the picture) then take his guard up and down and walk him left and right. Up
+  // and down go round every guard (RING): up through POINT, the guards whose point threatens the
+  // other man, from the lowest hands to the highest; then over the head and down through AWAY, those
+  // whose point is turned away; and round again. So more presses down, past the lowest, bring the
+  // guards with the point away (Paul, 2026-12-06). The space bar (or a second tap on him) parries:
+  // it takes his sword straight to guardia di faccia, or if that would not stop the other's blade
+  // to a guard that does; pressed again there, he makes Marozzo's fugge e cruove, "flee and cover" (Paul,
+  // 2026-12-06: "maybe pressing space should retreat like the fugge e cruove instead of distesa"): a leap
+  // back of two steps and the sword into cinghiara porta di ferro, where that blow ends in the first
+  // assalto. With no room left behind him he cannot flee, and his sword goes away into coda longa e
+  // distesa, so that the space bar alone keeps nobody safe (Paul, 2026-12-06). The other man comes in and goes
+  // out as he pleases. A sword that touches the other man leaves a red blot on him, and that goes
+  // both ways, unless the two blades are touching anywhere along their length: so the guard matters.
+  // Each man has LIFE hit points and a touch takes them away. A touch is clean when the man who
+  // made it is not touched himself within AFTER of it; then the two have doubled, and each loses
+  // one. Clean touches one after another count 1, 2, 3 and so on, until that man is touched
+  // himself: three of them running win the bout (Paul, 2026-12-06). The winner lifts his sword in guardia di testa
+  // and the beaten man lets his trail behind him in coda longa e distesa (Paul, 2026-12-11: "I want to find a
+  // different victory plate ... What about an original plate. distesa? testa?"; and to testa for the winner with
+  // distesa for the beaten man, "3"): sword up wins, sword down loses, and both are Marozzo's own plates. That
+  // sword reaches a long way behind him, and where the window is too narrow to show the whole of it the beaten man
+  // stands in coda longa e larga, his point on the floor behind him (TIGHT: see lost). Before these the end had
+  // figures of ours after Marozzo: the winner in guardia di piede, his point on the floor and a hand on his hip,
+  // and the beaten man with his sword on his shoulder, in guardia di spalla (Paul, 2026-12-10). Before those
+  // the winner lifted his sword in megia spada (plate 33) and the beaten man stood in guardia contra arme inastate
+  // (plate 52), among the broken spears. SPARE are the plates that have ended a bout and are not in use, whose
+  // pictures are not fetched. One is the salute, porta di ferro alta with the feet together: its sword
+  // is held out level, across the three men who come to give the score. The beaten man keeps
+  // his blots; both back away; and three men come and give the score. Where a blade stops the other, blue sparks fly.
+  // A visitor who wins finds the next bout harder (Paul, 2026-12-06: "make the next match tougher, using a
+  // handicap (extra hearts for the other guy) or making the other guy faster"): each win running takes
+  // `level` up one, a loss takes it down one. The levels give the other man by turns a heart more, up to
+  // MORE of them, and less time between his moves (QUICK of it each time), up to FAST times: see harder().
+  // A visitor who takes a swordsman over is told what the other man will do (see opening). One whose man is
+  // beaten is asked "Try again?", and if he does, told "Try not to die this time." (Paul's words).
+  // tools/home_hits.py in the hema repo prints the next five lines and makes hits.png, where each
+  // man's body is: a guard to every COLS columns, in ORDER, CELL pixels of the guard picture (PIC)
+  // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
+  var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate', 'piede', 'piede2', 'saluto', 'spalla'];
+  var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [506, 357, 222, 512], piede: [580, 338, 579, 693], piede2: [542, 325, 478, 716], saluto: [608, 358, 879, 236], spalla: [502, 307, 274, 175]};
+  var ARMS_ORDER = ['spada-beccesa', 'spada-becpos', 'spada-cla', 'spada-cld', 'spada-cll', 'spada-cls', 'spada-croce', 'spada-faccia', 'spada-intrare', 'spada-pdfa', 'spada-pdfl', 'spada-pdfst', 'spada-testa', 'brocchiero-cla', 'brocchiero-cld', 'brocchiero-cls', 'brocchiero-cpdf', 'brocchiero-croce', 'brocchiero-faccia', 'brocchiero-intrare', 'brocchiero-pdfa', 'brocchiero-pdfl', 'brocchiero-pdfst', 'brocchiero-testa', 'pugnale-cla', 'pugnale-cld', 'pugnale-croce', 'pugnale-faccia', 'pugnale-intrare', 'pugnale-pdfa', 'pugnale-pdfl', 'pugnale-pdfst', 'pugnale-testa'];
+  var ARMS_BLADES = {'spada-beccesa': [592, 229, 793, 356], 'spada-becpos': [557, 241, 766, 355], 'spada-cla': [548, 435, 766, 339], 'spada-cld': [275, 449, 78, 583], 'spada-cll': [511, 527, 768, 653], 'spada-cls': [569, 432, 800, 374], 'spada-croce': [569, 274, 807, 279], 'spada-faccia': [611, 273, 847, 251], 'spada-intrare': [633, 319, 870, 295], 'spada-pdfa': [550, 458, 751, 331], 'spada-pdfl': [553, 457, 720, 626], 'spada-pdfst': [553, 457, 786, 408], 'spada-testa': [600, 298, 770, 131], 'brocchiero-cla': [553, 421, 773, 333], 'brocchiero-cld': [273, 444, 87, 592], 'brocchiero-cls': [553, 461, 782, 399], 'brocchiero-cpdf': [609, 448, 835, 375], 'brocchiero-croce': [539, 289, 777, 293], 'brocchiero-faccia': [611, 274, 849, 262], 'brocchiero-intrare': [584, 340, 816, 284], 'brocchiero-pdfa': [557, 425, 754, 293], 'brocchiero-pdfl': [552, 441, 704, 624], 'brocchiero-pdfst': [587, 434, 817, 373], 'brocchiero-testa': [601, 220, 782, 65], 'pugnale-cla': [543, 479, 781, 461], 'pugnale-cld': [265, 446, 69, 581], 'pugnale-croce': [542, 275, 781, 281], 'pugnale-faccia': [630, 312, 867, 302], 'pugnale-intrare': [612, 337, 848, 307], 'pugnale-pdfa': [551, 433, 708, 253], 'pugnale-pdfl': [559, 471, 723, 643], 'pugnale-pdfst': [567, 412, 805, 401], 'pugnale-testa': [603, 255, 762, 79]};
+  var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
+  var AWAY = ['piede', 'cld', 'cll', 'testa'];   // guardia di piede is in the long game (Paul, 2026-12-06, of the map's empty piece)
+  var RING = POINT.concat(AWAY.slice().reverse());  // up in front, over the head, down behind, and round
+  var PIC = [985, 792], COLS = 124, CELL = 8, BEHIND = 198;
+  // THE WEAPONS (Paul, 2026-12-13: "another sword game mode based on the current game. pressing space will change
+  // weapons (spadone, sidesword alone, sidesword and dagger, etc) from those in Marozzo's plates. The starting fighters
+  // will be matched."). tools/arms_figures.py in the hema repo prints ARMS_ORDER and ARMS_BLADES and makes
+  // hits-armi.png (hits.png with these men's bodies after it). Each weapon has the guards Marozzo draws for it and the
+  // drill's guards made after his plates; only the sword parries and scores, the buckler and the dagger are pictures.
+  // The game thinks in the spadone's guards, as the long game does. A man's guard (s.at) is his weapon's picture, and
+  // pic() turns a guard of the spadone into his weapon's: the same guard, or the one whose blade lies most like it.
+  var ARMS = ['spadone', 'spada', 'brocchiero', 'pugnale'];
+  var ARM_NAMES = { spadone: 'Spadone', spada: 'Spada sola', brocchiero: 'Spada e brocchiero', pugnale: 'Spada e pugnale' };
+  var ARM_WORDS = { spadone: 'the spadone', spada: 'the sword alone', brocchiero: 'the sword and buckler', pugnale: 'the sword and dagger' };
+  var ALL = ORDER.concat(ARMS_ORDER);
+  Object.keys(ARMS_BLADES).forEach(function (key) { BLADES[key] = ARMS_BLADES[key]; });
+  function base(key) {                   // the spadone's guard a picture is of
+    var cut = key ? key.indexOf('-') : -1;
+    return cut > 0 && ARMS.indexOf(key.slice(0, cut)) > 0 ? key.slice(cut + 1) : key;
+  }
+  function lean(b) { return Math.atan2(b[3] - b[1], b[2] - b[0]); }
+  var ALIAS = {};
+  ARMS.forEach(function (arm) {
+    var own = ARMS_ORDER.filter(function (key) { return key.indexOf(arm + '-') === 0; });
+    ALIAS[arm] = {};
+    ORDER.forEach(function (key) {
+      if (arm === 'spadone') { ALIAS[arm][key] = key; return; }
+      if (BLADES[arm + '-' + key]) { ALIAS[arm][key] = arm + '-' + key; return; }
+      var a = BLADES[key];
+      function unlike(k) {
+        var b = BLADES[k], turn = Math.abs(lean(a) - lean(b));
+        return Math.min(turn, 2 * Math.PI - turn) + Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])) / 150;
+      }
+      ALIAS[arm][key] = own.reduce(function (x, y) { return unlike(y) < unlike(x) ? y : x; });
+    });
+  });
+  function pic(s, guard) { return guard && (ALIAS[s.arm || 'spadone'][base(guard)] || guard); }
+  function ring(s) {                     // RING in his weapon's pictures
+    return RING.map(function (g) { return pic(s, g); }).filter(function (g, k, all) { return all.indexOf(g) === k; });
+  }
+  var WIDE = PIC[1] * 2380 / 1440;                  // how wide the two stand together, in the picture's pixels
+  var SPAN = WIDE + 2 * BEHIND;                     // the two pictures' outer edges apart: each hangs out BEHIND its man
+  var STEP = 0.03, BACK = 2, REACH = 11;            // a step (of WIDE); steps back from his mark at a bout's end; steps in between the two
+  var FAR = 10;                                     // the most steps back from his mark that a wide window gives him
+  var LIFE = 6, AFTER = 500;                        // hit points; a double's time (ms)
+  var MORE = 3, FAST = 4, QUICK = 0.8;              // the most extra hearts and quickenings; each quickening's share of his time
+  var WON = 'testa', LOST = 'cld', TIGHT = 'cll';          // the guards the winner and the beaten man end in (see lost)
+  var SPARE = ['inastate', 'saluto', 'piede2', 'spalla'];               // and the plates that nothing shows
+  var SWING = 400;                                  // how long a cut or a thrust takes to land (ms): it is seen coming
+  var PARRY = 12;                                   // blades this near each other, middle to middle, are touching (the picture's pixels)
+  var points = document.querySelector('.points');
+  var say = document.querySelector('.say'), died = null;    // died: the swordsman the visitor last lost with
+  // The verdict (more === true) is written between the two men's names while the bout's end is shown, and
+  // in the line under them once the three have gone, or where the row has not room for it.
+  var ruling = document.querySelector('.ruling'), ruled = '', roomy = window.matchMedia('(min-width: 600px)');
+  function tell(text, more) {            // more: the Italian of a line of Marozzo's, or true to add a press to play again
+    say.textContent = ruling.textContent = '';
+    if (!text && held === null) text = 'Press a swordsman to take him over.';
+    if (!text) return;
+    var at = more === true && over && roomy.matches ? ruling : say;
+    if (more === true) ruled = text;
+    var line = at.appendChild(document.createElement('span'));
+    line.textContent = typeof more === 'string' ? '“' + text + '”' : text;
+    if (typeof more === 'string') {
+      line.title = more + ' (Opera Nova, cap. 161)';
+      line.appendChild(document.createElement('small')).textContent = 'Marozzo';
+    }
+    if (more !== true) return;
+    var again = at.appendChild(document.createElement('button')), who = held !== null ? held : died;
+    again.type = 'button';
+    again.textContent = died === null ? 'Another bout?' : 'Try again?';
+    again.addEventListener('click', function (e) { e.stopPropagation(); hold(who); });
+    // more than two lines of it between the names: the verdict goes below, as on a narrow screen
+    if (at === ruling && ruling.offsetHeight > 2.5 * again.offsetHeight) while (ruling.firstChild) say.appendChild(ruling.firstChild);
+  }
+  // How hard the other man is: level goes up with each bout the visitor wins and down with each he loses.
+  var level = 0, risen = false, quick = 1;
+  function harder(at) {                  // his extra hearts and how much less time he takes, at a level
+    var hearts = Math.min(Math.ceil(at / 2), MORE);
+    return { hearts: hearts, pace: Math.pow(QUICK, Math.min(at - hearts, FAST)) };
+  }
+  // What the three men say when a bout is over: the score that matters to the visitor, and a word. A visitor
+  // who wins is told how many hits he took, one who loses how many he landed (Paul, 2026-12-06: "you should
+  // say the actual score ... such as 'you took 4 hits, you should get that looked at'"; and, of the words,
+  // "you need more practice", "good job not dying"). A hit here is a hit point lost.
+  // Each kind of ending has several words (Paul, 2026-12-07: "Add even more pithy statements from the three
+  // judges. It's hilarious."), and the three do not say the same one twice running. The first in each list is
+  // the one they had before; the rest are not Paul's.
+  var WORDS = {
+    both: ['Nobody wins a double.', 'You killed each other. Well done, both.', 'Two funerals. No winner.', 'You got him. He got you. We go home.',
+      'A draw, of the worst kind.', 'Both dead. We find for the surgeon.'],
+    clean: ['Not a mark on you.', 'Untouched. We are suspicious.', 'Not a scratch. Show-off.', 'Clean. Was he even trying?',
+      'Nothing to stitch. The surgeon is disappointed.', 'Flawless. Do not let it go to your head.'],
+    well: ['Good job not dying.', 'You will live.', 'Barely worth a bandage.', 'Walk it off.', 'We have seen worse.', 'It adds character.',
+      'Nothing a clean shirt will not fix.'],
+    hurt: ['You should get that looked at.', 'A win is a win.', 'That will leave a mark.', 'Messy, but it counts.', 'Most of you is still here.',
+      'You won. Your doublet did not.', 'Winning should hurt less than that.'],
+    barely: ['You should sit down.', 'Somebody fetch a surgeon.', 'Do not stand up too quickly.', 'One more and we would be talking to him.',
+      'We will call that a win. Lie down.', 'Try bleeding less.', 'You won. Tell your face.'],
+    none: ['You need more practice.', 'He thanks you for the exercise.', 'Were you holding the right end?', 'He did not notice you were there.',
+      'The point goes in the other man.', 'Have you thought of the lute?', 'On the bright side, he is well rested.'],
+    few: ['Mind your guard next time.', 'It is a start.', 'He barely noticed.', 'He will be fine. You, less so.',
+      'Keep the sword between you and him.', 'He has had worse from his barber.'],
+    some: ['You made him work for it.', 'He will remember you.', 'A good fight, apart from the ending.', 'Not bad, for a dead man.',
+      'He is sweating, at least.', 'You lost, but he is limping.'],
+    pair: ['Two of them. We counted twice.', 'We did not think that could be done.', 'One against two, and the one walks home.',
+      'Next time we send three.', 'They came in together. They are leaving together.', 'Marozzo would buy you a drink.',
+      'Both of them. Show us that again.', 'Two swords were not enough. Noted.', 'We will need a bigger book.'],
+    close: ['So close.', 'One more would have done it.', 'He was nearly as dead as you.', 'Agonising. Mostly for you.',
+      'We almost had to change the verdict.', 'He is not sure he won either.'] };
+  // Of two men the three say "they" (Paul, 2026-12-10, of a bout against the new challenger: "When there are two
+  // challengers, then you have to say 'they' instead of 'he'"). THEY has every word above that speaks of the other
+  // man, or counts the dead, as it is said of two; the rest are said as they are.
+  var THEY = {
+    'You killed each other. Well done, both.': 'You killed each other. Well done, all three.',
+    'Two funerals. No winner.': 'Three funerals. No winner.',
+    'You got him. He got you. We go home.': 'You got them. They got you. We go home.',
+    'Both dead. We find for the surgeon.': 'All dead. We find for the surgeon.',
+    'Clean. Was he even trying?': 'Clean. Were they even trying?',
+    'One more and we would be talking to him.': 'One more and we would be talking to them.',
+    'He thanks you for the exercise.': 'They thank you for the exercise.',
+    'He did not notice you were there.': 'They did not notice you were there.',
+    'The point goes in the other man.': 'The point goes in the other men.',
+    'On the bright side, he is well rested.': 'On the bright side, they are well rested.',
+    'He barely noticed.': 'They barely noticed.',
+    'He will be fine. You, less so.': 'They will be fine. You, less so.',
+    'Keep the sword between you and him.': 'Keep the sword between you and them.',
+    'He has had worse from his barber.': 'They have had worse from their barbers.',
+    'You made him work for it.': 'You made them work for it.',
+    'He will remember you.': 'They will remember you.',
+    'He is sweating, at least.': 'They are sweating, at least.',
+    'You lost, but he is limping.': 'You lost, but they are limping.',
+    'He was nearly as dead as you.': 'They were nearly as dead as you.',
+    'He is not sure he won either.': 'They are not sure they won either.' };
+  function word(kind) {                  // one of them, and not the one this ending had last time
+    var lines = WORDS[kind], n = Math.floor(Math.random() * (lines.was === undefined ? lines.length : lines.length - 1));
+    if (n >= lines.was) n++;
+    lines.was = n;
+    return sides.length > 2 && THEY[lines[n]] || lines[n];
+  }
+  var COUNT = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  function verdict() {
+    var mine = sides[held], his = { life: 0, full: 0 }, me = mine.life;
+    sides.forEach(function (s, k) { if (k !== held) { his.life += s.life; his.full += s.full; } });     // the man against him, or both of them
+    var he = his.life;
+    function hits(n) { return n + (n === 1 ? ' hit' : ' hits'); }
+    if (!me && !he) return word('both');
+    if (me && sides.length > 2) return (me === mine.full ? 'Not a mark on you. ' : 'You took ' + hits(mine.full - me) + '. ') + word('pair');     // he has beaten two
+    if (me === mine.full) return word('clean');
+    if (me) return 'You took ' + hits(mine.full - me) + '. ' + word(me > 3 ? 'well' : me > 1 ? 'hurt' : 'barely');
+    if (he === his.full) return 'You landed no hits. ' + word('none');
+    return 'You landed ' + hits(his.full - he) + '. ' + word(he > 3 ? 'few' : he > 1 ? 'some' : 'close');
+  }
+  var duel = document.querySelector('.duel');
+  // How many steps back from his mark a man may go (Paul, 2026-12-06: "widen the area the fencers can move
+  // on"): as many as keep his whole picture inside the window, out past the column of text, up to FAR; and
+  // never fewer than BACK, which is all a narrow window has. One who backs away can be followed that far.
+  function room() {
+    var box = duel.getBoundingClientRect(), beside = Math.min(box.left, document.documentElement.clientWidth - box.right);
+    return Math.max(BACK, Math.min(FAR, Math.floor((beside - BEHIND / WIDE * box.width) / (STEP * box.width))));
+  }
+
+  var sides = ['left', 'right'].map(function (side, k) {
+    var s = { at: 'pdfa', arm: 'spadone', side: side, steps: 0, imgs: {}, name: document.querySelector('.guards .' + side),
+              button: document.querySelector('.duel button.' + side), wounds: document.querySelector('.wounds.' + side),
+              life: LIFE, full: LIFE, streak: 0, due: null, scored: 0, hurts: [], row: document.querySelector('.points .' + side),
+              who: side === 'left' ? 'The left-hand swordsman' : 'The right-hand swordsman' };
+    Array.prototype.forEach.call(document.querySelectorAll('.duel img.' + side), function (img) {
+      s.imgs[img.getAttribute('data-guard')] = img;
+      img.classList.add('m' + k);         // his steps go by his number, not his side: he may turn about (A NEW CHALLENGER)
+    });
+    s.wounds.classList.add('m' + k);
+    s.corner = s.seat = side;             // the side he began on, and where his name and his hearts are
+    return s;
+  });
+
+  // The first of these lists that still has something in it once my own guard is taken out, and,
+  // when I am pressed twice running, the guard I have just left (so that pressing does not flip
+  // between two guards).
+  function next(mine, his, avoid) {
+    mine = base(mine); his = base(his); avoid = base(avoid);
+    var m = LIKE[mine] || mine, h = LIKE[his] || his;
+    var lists = [RULES[m + '|' + h] || [], BY_MINE[m] || [], BY_HIS[h], [REST[m]], Object.keys(REST)];
+    for (var k = 0; k < lists.length; k++) {
+      var options = lists[k].filter(function (g) { return g !== mine && g !== avoid; });
+      if (options.length) return options[Math.floor(Math.random() * options.length)];
+    }
+  }
+  function move(i) {
+    if (!over && (demo || held !== null && i !== held)) {          // in a bout he goes through his assalto, as both do left to themselves,
+      if (demo || sides.length > 2 ? !(Math.random() < STRIKE && strike(i)) : !(level >= BREAKS && Math.random() < FEINT && feint(i))) follow(i);     // and from BREAKS on he may feint instead; two against one strike as the two do left to themselves
+      return;
+    }
+    var guard = next(sides[i].at, sides[1 - i].at, last === i ? sides[i].was : null);
+    show(i, held === null ? kin(guard, sides[i]) : guard);
+  }
+  // In a bout the other man goes through an assalto, a move at a time (Paul, 2026-12-07: "maybe the opponent in the
+  // game should actually, literally, step by step, go through the first assaulto"; "and if you win then go through
+  // the second assaulto on the next bout"): the first assalto at level 0, the second at level 1, and so by turns.
+  // Each move puts him in the guard that action ends in, steps him in or out as its footwork says (STRIDE of the
+  // game's small steps to each of the assalto's: see tools/home_assalto.py for how the feet are read), and writes
+  // the action under him with its part's number. He begins every bout at part I, on his mark; after part X he
+  // walks back to his mark and begins again. The swords may stop a step in (closer), and the floor a step out.
+  // From level BREAKS on he "breaks the rules" (Paul, 2026-12-07: "keep the feint. i.e. he does the assalto but
+  // then 'breaks the rules'. this is a new mode for later bouts where you've been winning, e.g. 'now he will break
+  // the rules ...'"): some of his moves are feints (below), after which he takes the assalto up where he left it,
+  // and WARY of the time he will not take a step that would put him on the visitor's blade.
+  var BREAKS = 2, STRIDE = 3, ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+  function follow(i) {                   // s.script is his assalto's moves, s.cue the one he is at, s.mark where he begins it
+    var s = sides[i], j = foe(i), mob = sides.length > 2, step = s.script[s.cue], feet = step[3] * STRIDE, home = !mob && !s.cue && s.steps !== s.mark, from = s.steps;
+    if (home) feet = Math.max(-STRIDE, Math.min(STRIDE, s.mark - s.steps));      // first, back to his mark
+    else s.cue = (s.cue + 1) % s.script.length;
+    if ((demo || mob) && !home) {        // left to themselves they keep their measure: KEEP steps in between them, or more. So do two against one
+      var apart = KEEP - near(i, j);
+      if (apart > 0 && feet <= 0) feet = Math.min(STRIDE, apart); else if (feet < 0) feet = Math.max(feet, Math.min(apart, 0));
+    }
+    if (feet > 0 && held !== null && level >= BREAKS && foe(j) === i) {
+      var onto = reach(j, null, null, 1);
+      if (onto.hit && !onto.firm && Math.random() < WARY) feet = 0;
+    }
+    for (; feet > 0 && near(i, j) < REACH; feet--) if (!closer(i)) break;
+    if (feet < 0) place(i, Math.max(s.steps + feet, -room()));
+    if (home && s.steps === from) s.cue = 1;     // the swords or the floor keep him from his mark: he begins where he is
+    s.doing = step[2] ? ROMAN[step[0] - 1] + ' · ' + step[2] : null;
+    if (step[1] && pic(s, step[1]) !== s.at) show(i, step[1]); else named(s);
+  }
+  function opening() {                   // what the visitor is told of him as a bout begins
+    var which = ASSALTI[level % 2].name;
+    if (level < BREAKS) return (risen ? 'Now he' : 'He') + ' goes through the ' + which + '.';
+    if (risen && level === BREAKS) return 'Now he will break the rules.';
+    return 'The ' + which + ', and he breaks the rules.';
+  }
+  // His feint (Paul, 2026-12-07: "Can you make the enemy a little more intelligent, such as feinting
+  // and then switching guards?"). FEINT of his moves, from level BREAKS on, when some guard would put his blade on the visitor's man
+  // as the two stand, he takes one of those: a threat that lands like any blow if it is not answered. If the
+  // visitor answers it, then BEAT after he took it he goes to another guard that gets past the sword where it
+  // now is, the one whose point is farthest in height from the first. If nothing gets past, he leaves it there.
+  var FEINT = 0.3, BEAT = 450, WARY = 0.7, feinting = null;
+  function openings(i) {                 // the guards in which swordsman i's blade would land on the other man now
+    return POINT.map(function (g) { return pic(sides[i], g); }).filter(function (g, k, mine) {
+      if (mine.indexOf(g) !== k) return false;
+      var all = reach(i, g);
+      return g !== sides[i].at && all.hit && !all.firm;
+    });
+  }
+  function strike(i) {                   // left to themselves: a blow at what is open, out of the assalto (see STRIKE)
+    var open = openings(i);
+    if (!open.length) return false;
+    sides[i].doing = null;
+    show(i, open[Math.floor(Math.random() * open.length)]);
+    return true;
+  }
+  function feint(i) {
+    var first = openings(i), him = sides[foe(i)], stood = him.at, mark = him.steps;
+    if (!first.length) return false;
+    var threat = first[Math.floor(Math.random() * first.length)];
+    sides[i].doing = null;               // under him, the guard's name: this is not in the assalto
+    show(i, threat);
+    clearTimeout(feinting);
+    feinting = setTimeout(function () {
+      if (!live() || sides[i].at !== threat) return;
+      if (him.at === stood && him.steps === mark) return;      // not answered: the threat was the blow
+      var past = openings(i);
+      if (!past.length) return;
+      function far(g) { return Math.abs(BLADES[g][3] - BLADES[threat][3]); }
+      show(i, past.reduce(function (a, b) { return far(b) > far(a) ? b : a; }));
+    }, BEAT);
+    return true;
+  }
+  // Left to themselves the two show every plate (Paul, 2026-12-06: "the automatic animation outside the
+  // game is missing many of the plates, e.g. distesa"): in place of the guard the drills give, as often as
+  // not one of the plates that is answered like it (LIKE), once its picture has come.
+  function kin(guard, s) {
+    var all = [guard].concat(RING.filter(function (k) {
+      var p = pic(s, k);
+      return LIKE[k] === guard && p !== s.at && s.imgs[p] && s.imgs[p].complete && s.imgs[p].naturalWidth;
+    }));
+    return all[Math.floor(Math.random() * all.length)];
+  }
+  function show(i, guard) {
+    var s = sides[i];
+    guard = pic(s, guard);
+    if (!s.imgs[guard]) picture(s, guard);
+    last = i;
+    s.was = s.at;
+    s.since = Date.now();                                // when his sword set out for this guard (see IN THE WAY)
+    s.onward = thrusting || BLADES[guard][2] > BLADES[s.at][2];       // his point goes toward the other man (see FORWARD), as a thrust's does
+    s.stab = thrusting;                                  // this is the space bar's thrust (see STOCCATA)
+    s.imgs[s.at].classList.remove('on');
+    s.imgs[guard].classList.add('on');
+    s.at = guard;
+    label(i);
+    charted();
+    named(s);
+    judge(i);
+  }
+  function named(s) {                    // the words under a man change
+    s.name.classList.add('off');
+    setTimeout(function () { s.name.textContent = caption(s); s.name.classList.remove('off'); }, 300);
+  }
+  function caption(s) {                  // under each man: his guard, or what he is doing in his assalto, or how the bout ended
+    if (!over && s.life) return (s.doing || NAMES[base(s.at)]) + (aim && s === sides[held] ? ' → ' + NAMES[base(aim)] : '');
+    if (over && called && s === sides[held] && called !== DOUBLE) return s.life && sides.length > 2 ? 'You beat two!' : called;      // the visitor's man: see THE END
+    return s.life ? 'wins the bout' : 'is beaten';
+  }
+  // THE END (Paul, 2026-12-11 22:41: "for 'is beaten' and 'wins the bout', we need to make it more clear such as 'you
+  // win!' and you lose, ala capcom"). When a bout the visitor has played is over he is told so across the top of the
+  // picture, in the block the new challenger was announced in (shout), and the same words stand under his man. The
+  // other man's still say that he wins the bout or is beaten, as both do when nobody is playing. When both are beaten
+  // at once it says what Street Fighter II says of that (mine).
+  // And of a bout against two (Paul, 22:53: "if I win the bout in the advanced two on one mode, vary the wording of the
+  // judges and my 'you win' / 'wins the bout' text. this is really really hard!"): across the top it is one of BOTH,
+  // under his man "You beat two!", and the three have words of their own for it (WORDS.pair). None of those are Paul's.
+  var DOUBLE = 'Double K.O.', BOTH = ['You beat them both!', 'Two down!', 'One against two!'], called = null;
+  function ended() {                     // what the end of the visitor's bout is called
+    if (!sides[held].life) return rivals().length ? 'You lose' : DOUBLE;
+    return sides.length > 2 ? BOTH[Math.floor(Math.random() * BOTH.length)] : 'You win!';
+  }
+  function shout(words) {                // across the top of the picture, until the two are let go
+    if (banner) banner.remove();
+    banner = duel.insertBefore(document.createElement('b'), sides[0].button);
+    banner.className = 'banner end';
+    banner.textContent = words;
+  }
+  function label(i) {
+    var s = sides[i];
+    s.button.setAttribute('aria-label', s.who + ', with ' + ARM_WORDS[s.arm] + ', in ' + NAMES[base(s.at)] + '. ' + (held === i ?
+      'He is yours, with ' + s.life + ' of ' + s.full + ' hit points: ' + 'the mouse or up and down choose a guard, a click or the Enter key cuts to it, E thrusts, the space bar changes his weapon, left and right walk him. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
+  }
+
+  // held: the swordsman the visitor has taken over. He moves only as he is told, and the other goes through
+  // his assalto (follow). Let go, they go back to their marks.
+  var turn = 0, timer = null, last = null, held = null, over = false, ending = null;
+  var demo = false, lull = null, IDLE = 20000, SPAR = 900;   // the two fight each other; the wait before they do; their moves apart (ms)
+  var NEAR = 4, KEEP = 7, STRIKE = 0.25;  // each begins his assalto NEAR steps in from his mark, where the blades reach; they stay
+                                         // KEEP steps in between them or nearer; and STRIKE of a man's moves are a blow at what is open
+  function live() { return (held !== null || demo) && !over; }      // blows count: a bout, or the two by themselves
+  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dueAt = 0;                         // when the next move comes
+  function wait(ms) {
+    clearTimeout(timer);
+    ms *= held === null ? 1 : quick;
+    dueAt = Date.now() + ms;
+    if (!still) timer = setTimeout(function () {
+      if (held !== null) {               // the other man moves; of two against one, each in his turn
+        var foes = rivals();
+        if (!foes.length) return;
+        turn = foes[(foes.indexOf(turn) + 1) % foes.length];
+        if (sides[turn].fresh > Date.now()) { wait(1700); return; }      // he has only just come in: his beat goes by (ARRIVE)
+      }
+      move(turn);
+      if (held === null) turn = 1 - turn;
+      wait(demo ? SPAR : 1700);
+    }, ms);
+  }
+  // The other man answers a guard taken with the mouse in `ms` at most. It never puts his move off, as wait()
+  // does: a mouse that keeps moving would keep him standing.
+  function hurry(ms) {
+    if (dueAt - Date.now() > ms * quick) wait(ms);
+  }
+  var afoot = null;                      // the man who is taking a step, while it is judged
+  function place(i, steps) {
+    sides[i].onward = steps > sides[i].steps;            // a step in (see FORWARD)
+    sides[i].steps = steps;
+    duel.style.setProperty('--m' + i, steps);
+    afoot = i;
+    judge(null);
+    afoot = null;
+  }
+  function hold(i) {
+    shade(null);
+    if (banner) banner.remove();         // what the last bout's end was called
+    called = null;
+    dismiss();                           // a challenger goes, and the two are as they were
+    seen = []; pointed = null;
+    var was = held, fought = demo;
+    held = i;
+    demo = false;
+    clearTimeout(lull);
+    clearTimeout(ending);
+    clearTimeout(backing);
+    clearTimeout(feinting);
+    duel.classList.toggle('playing', i !== null);
+    duel.classList.remove('over');
+    points.classList.toggle('on', i !== null);
+    var ended = over || fought;
+    if (ended) sides.forEach(function (s, k) {    // after a bout, or their own, back on their marks in porta di ferro alta, before
+      show(k, 'pdfa'); place(k, 0);               // anything counts again: on the way a blade may cross the other man
+      s.wounds.textContent = '';
+    });
+    over = false;
+    var hard = harder(level);
+    quick = hard.pace;
+    sides.forEach(function (s, k) {       // a new bout: both whole again, the other man with his extra hearts
+      clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
+      s.life = s.full = LIFE + (i !== null && k !== i ? hard.hearts : 0);
+      s.streak = 0; s.due = null; s.scored = 0; s.hurts = []; s.doing = null;
+      pips(s);
+      s.name.textContent = caption(s);
+    });
+    mapped();
+    charted();
+    if (i === null) { if (died === null) tell(''); else tell(ruled, true); }
+    else {
+      var lines = died !== null ? ['Try not to die this time.'] : [];
+      lines.push(opening());
+      if (risen && level !== BREAKS) lines.push(hard.hearts > harder(level - 1).hearts ? 'He has ' + COUNT[LIFE + hard.hearts] + ' hearts this time.' : 'He is quicker this time.');
+      tell(lines.join(' '));
+      died = null;
+    }
+    if (i !== null) risen = false;
+    if (was !== null) { sides[was].name.classList.remove('mine'); place(was, 0); label(was); }
+    if (i !== null) {
+      sides[i].name.classList.add('mine'); label(i);
+      arm();
+      calm = true; equip(1 - i, sides[i].arm); calm = false;     // the two begin matched
+      sides[1 - i].script = ASSALTI[level % 2].moves; sides[1 - i].cue = 0; sides[1 - i].mark = 0;
+      calm = true; follow(1 - i); calm = false;       // he stands in the guard his assalto begins in: not a cut
+    } else if (was !== null) place(1 - was, 0);
+    if (i === null && !still) lull = setTimeout(begin, IDLE);      // nobody takes one: they fight each other again
+    wait(1700);
+  }
+  function arm() {                       // what a bout needs: where each man's body is, every plate, and the three men
+    if (sheet.src) return;
+    sheet.src = 'hits-armi.png';
+    sides.forEach(rest);
+    three = new Image(489, 569);
+    three.className = 'judges'; three.alt = ''; three.src = 'judges.png?2';
+    duel.insertBefore(three, duel.querySelector('img'));      // behind the two swordsmen
+  }
+  // A NEW CHALLENGER. Paul, 2026-12-10, of what the space bar might do: "I had this idea that you might have a mode
+  // where you're fighting two people at once. There'll be one on your left and one on your right. the space bar could
+  // rotate you to face the guy"; then "It could even be a fun Easter egg where, if you press space in a one-person
+  // fight, then another person enters from the other side. 'A new challenger has appeared!' ala classic street fighter
+  // capcom"; and, when I said the two should take turns so that it could be won, "I don't care about fairness. It's
+  // going to be fun." (The line on the screen is Street Fighter II's own: "Here comes a new challenger!")
+  // So the space bar, in a bout, brings a third man (summon): he comes in behind the visitor's man, the way round that
+  // man is, with the hearts the other has and the other assalto. First the two who are fighting go along together until
+  // the visitor's man is MID steps in, the middle of the picture, so that there is room behind him. After that the
+  // space bar turns the visitor's man about (turnabout): his picture is turned over where he stands, and `facing` is
+  // the man he looks at. That is all a turn is, and it takes no time.
+  // Every rule of the game is between two men. foe(i) says which two: each of the pair has the visitor's man for his
+  // foe, and the visitor's man has the one he faces. So his sword cuts only the man in front of him, and both of theirs
+  // can touch him. reach() takes the man behind as he is: the same way round, so many steps back. His sword is seldom
+  // between that man's and his back; in a guard that puts it behind him (coda longa e distesa) it is, and stops it.
+  // The two each go through an assalto, keep their measure and strike at what is open, as the two do left to
+  // themselves, by turns: one of them moves at each of the bout's usual beats (each at his own pace, twice the moves
+  // in the same time, had the visitor's man dead in five seconds). Nothing else is done to make it fair.
+  // Steps are counted toward the way a man faces, from the mark of that side. A man who turns about TURN steps from
+  // one mark is as many steps from the other as make up TURN, so near() is how near two men are in the steps of the
+  // game: the two counts added when they face each other, and TURN less the difference when one is behind the other.
+  // No two may be nearer than REACH (crowded), so the visitor's man cannot back through the man behind him.
+  // One of the pair who is beaten stands where he fell, his sword trailing behind him (fall), and the visitor's man is
+  // turned to the other. The bout is over when the visitor's man is beaten or both of them are. For the three who
+  // give the score there must be two men, a side each (tableau): the visitor's and the one of the pair he faced (or
+  // the one still standing); the other is gone. Names and hearts: the pair have the two ends of the lines, and the
+  // visitor's man the middle (seat), until the end. When the visitor lets his man go, or fights again, the third
+  // man is no more (dismiss).
+  // ARRIVE (Paul, 2026-12-11: "as soon as I press space and the other challenger appears, the guy behind me advances
+  // really fast. I need a moment to take in the other opponent. It's not really fair if he just jumps on my back"):
+  // the third man stands where he came in for as long as the line that announces him is up. His beats go by with
+  // nothing done, so the man in front moves no oftener than he will after. How long is mine.
+  var facing = null, banner = null, MID = 11, TURN = 22, ARRIVE = 4000;
+  var guards = document.querySelector('.guards');
+  var seats = { left: { name: sides[0].name, row: sides[0].row }, right: { name: sides[1].name, row: sides[1].row },
+                mid: { name: document.createElement('span'), row: document.createElement('span') } };
+  seats.mid.name.className = seats.mid.row.className = 'mid';
+  seats.mid.name.setAttribute('aria-hidden', 'true');
+  function foe(i) { return sides.length < 3 ? 1 - i : i === held ? facing : held; }
+  function rivals() {                    // the men against the visitor's who are still standing
+    return sides.map(function (s, k) { return k; }).filter(function (k) { return k !== held && sides[k].life > 0; });
+  }
+  function near(i, k) {
+    return sides[i].side !== sides[k].side ? sides[i].steps + sides[k].steps : TURN - Math.abs(sides[i].steps - sides[k].steps);
+  }
+  function crowded(i, to) {              // would a step to `to` bring swordsman i nearer some man than REACH?
+    var s = sides[i], was = s.steps, tight = false;
+    sides.forEach(function (o, k) {
+      if (k === i || o.gone) return;
+      var before = near(i, k);
+      s.steps = to;
+      if (near(i, k) > REACH && near(i, k) > before) tight = true;
+      s.steps = was;
+    });
+    return tight;
+  }
+  function seat(s, where) {              // his name and his hearts are at that place in the two lines; nowhere, if he is gone
+    var at = where ? seats[where] : { name: document.createElement('span'), row: document.createElement('span') };
+    s.name = at.name; s.row = at.row; s.seat = where;
+    if (!where) return;
+    s.name.classList.toggle('mine', held !== null && s === sides[held]);
+    s.name.classList.remove('off');
+    s.name.textContent = caption(s);
+    pips(s);
+  }
+  function flip(s) {                     // he turns about where he stands
+    var to = s.side === 'left' ? 'right' : 'left';
+    var all = Object.keys(s.imgs).map(function (key) { return s.imgs[key]; }).concat(s.wounds);
+    all.forEach(function (el) { el.classList.add('snap'); el.classList.remove(s.side); el.classList.add(to); });
+    s.side = to;
+    s.steps = TURN - s.steps;
+    duel.style.setProperty('--m' + sides.indexOf(s), s.steps);
+    void duel.offsetWidth;
+    all.forEach(function (el) { el.classList.remove('snap'); });
+  }
+  function summon() {
+    if (held === null || over || sides.length > 2 || !bodies) return;
+    var me = sides[held], he = sides[1 - held], hard = harder(level);
+    var pan = Math.min(MID - me.steps, he.steps + room());      // as far as the other man has room to go back
+    me.steps += pan; he.steps -= pan;
+    duel.style.setProperty('--m' + held, me.steps);
+    duel.style.setProperty('--m' + (1 - held), he.steps);
+    var s = { at: pic(me, 'pdfa'), arm: me.arm, side: me.side, corner: null, steps: me.steps - TURN + KEEP - 3, imgs: {},
+              wounds: document.createElement('div'), button: document.createElement('span'),
+              life: LIFE + hard.hearts, full: LIFE + hard.hearts, streak: 0, due: null, scored: 0, hurts: [], doing: null,
+              script: ASSALTI[(level + 1) % 2].moves, cue: 0, mark: 0, who: 'The challenger', fresh: Date.now() + ARRIVE };
+    s.wounds.className = 'wounds m2 ' + s.side;
+    duel.insertBefore(s.wounds, duel.firstChild);
+    s.button.hidden = true;              // he has no button: this keeps his pictures' place under the two that there are
+    duel.insertBefore(s.button, sides[0].button);
+    sides.push(s);
+    rest(s);
+    duel.style.setProperty('--m2', s.steps);
+    void duel.offsetWidth;
+    s.imgs[s.at].classList.add('on');
+    guards.insertBefore(seats.mid.name, ruling);
+    points.insertBefore(seats.mid.row, points.lastElementChild);
+    guards.classList.add('mob');
+    seat(s, me.seat); seat(me, 'mid');
+    facing = 1 - held;
+    if (banner) banner.remove();
+    var line = banner = duel.insertBefore(document.createElement('b'), sides[0].button);
+    line.className = 'banner';
+    line.textContent = 'Here comes a new challenger!';
+    setTimeout(function () { line.remove(); }, ARRIVE);
+    tell('A second man comes in behind you, and stands a moment. Put the mouse behind your man and press E to turn him about.');
+    way();
+    wait(600);
+  }
+  function turnabout() {
+    if (held === null || over || sides.length < 3) return;
+    var other = 3 - held - facing, me = sides[held];
+    if (!sides[other].life) return;      // nobody is left behind him
+    clearTimeout(me.landing); clearTimeout(me.homing);        // a blow of his on its way is given up
+    flip(me);
+    facing = other;
+    me.onward = false;
+    label(held);
+    shade(aim);                          // his shadow turns with him
+    pointed = null;
+    if (mouse) point(mouse[0], mouse[1]);
+  }
+  function fall(k) {                     // one of the pair is beaten, and the bout goes on
+    var s = sides[k];
+    s.down = true;
+    clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
+    s.due = null; s.doing = null;
+    calm = true; show(k, lost(s)); calm = false;    // not a cut
+    wear(s);
+  }
+  function tableau() {                   // the bout is over: two men, a side each, for the three to stand between
+    var me = sides[held], other = 3 - held - facing;
+    var keep = !sides[facing].life && sides[other].life ? other : facing, gone = sides[3 - held - keep];
+    if (keep !== facing) { flip(me); facing = keep; }
+    gone.gone = true;
+    gone.imgs[gone.at].classList.remove('on');
+    gone.wounds.textContent = '';
+    seat(gone, null);
+    seat(me, sides[keep].seat === 'left' ? 'right' : 'left');
+    seats.mid.name.remove(); seats.mid.row.remove();
+    guards.classList.remove('mob');
+    if (banner) banner.remove();
+  }
+  function dismiss() {
+    if (sides.length < 3) return;
+    var s = sides.pop();
+    if (turn > 1) turn = 0;              // it was his move: there is no such man now
+    clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
+    Object.keys(s.imgs).forEach(function (key) { s.imgs[key].remove(); });
+    s.wounds.remove(); s.button.remove();
+    duel.style.removeProperty('--m2');
+    seats.mid.name.remove(); seats.mid.row.remove();
+    guards.classList.remove('mob');
+    if (banner) banner.remove();
+    facing = null;
+    sides.forEach(function (o, k) {
+      if (o.side !== o.corner) flip(o);
+      if (o.down || o.gone) {            // on his feet again, and whole
+        o.wounds.textContent = '';
+        calm = true; show(k, 'pdfa'); calm = false;
+      }
+      o.down = o.gone = false;
+      seat(o, o.corner);
+    });
+  }
+  // LEFT TO THEMSELVES (see above). begin() waits for every plate and for the bodies, and spar() sets the two on each
+  // other: whole, NEAR steps in from their marks, the left-hand man at the head of the first assalto and the right-hand man of the second.
+  function begin() {
+    clearTimeout(lull);
+    if (held !== null || demo || still) return;
+    arm();
+    var come = !!bodies && sides.every(function (s) {
+      return ORDER.every(function (key) { var p = pic(s, key); return SPARE.indexOf(key) >= 0 || s.imgs[p] && s.imgs[p].complete && s.imgs[p].naturalWidth; });
+    });
+    if (come) spar(); else lull = setTimeout(begin, 400);
+  }
+  function spar() {
+    hold(null);                          // both whole and on their marks
+    clearTimeout(lull);
+    died = null; ruled = '';             // the last bout is forgotten
+    demo = true;
+    seen = [];
+    points.classList.add('on');
+    sides.forEach(function (s, k) { s.script = ASSALTI[k % ASSALTI.length].moves; s.cue = 0; s.mark = NEAR; calm = true; equip(k, chosen); calm = false; });
+    calm = true; follow(0); follow(1); calm = false;      // each in the guard his assalto begins in: not a cut
+    turn = Math.random() < 0.5 ? 0 : 1;                  // and either may move first
+    coin();
+    wait(SPAR);
+  }
+  function coin() {                      // the play button, under the two
+    say.textContent = ruling.textContent = '';
+    var play = say.appendChild(document.createElement('button'));
+    play.type = 'button';
+    play.className = 'play';
+    play.textContent = 'Play';
+    play.addEventListener('click', function (e) { e.stopPropagation(); hold(null); });
+  }
+  // The plates that are not in the page as it comes get their pictures once it has loaded, or when
+  // somebody plays if that is sooner. (Not those that have no use now: SPARE.)
+  function rest(s) {                     // his weapon's
+    ORDER.forEach(function (key) {
+      if (SPARE.indexOf(key) < 0 && !s.imgs[pic(s, key)]) picture(s, pic(s, key));
+    });
+  }
+  function picture(s, key) {
+    var img = s.imgs[key] = new Image(PIC[0], PIC[1]);
+    img.className = s.side + ' m' + sides.indexOf(s); img.alt = ''; img.src = 'guard-' + key + '.png';
+    duel.insertBefore(img, s.button);
+  }
+  // HIS WEAPON. He takes it up in the guard he is in, as near as it has one: not a cut, and the shadow follows.
+  var chosen = 'spadone', armed = document.querySelector('.crumbs .arm');
+  function equip(i, arm) {
+    var s = sides[i];
+    s.arm = arm;
+    rest(s);
+    if (pic(s, s.at) !== s.at) { show(i, s.at); s.was = s.at; }
+  }
+  function change() {                    // the space bar: the next weapon, the visitor's man's in a bout, both men's else
+    var who = held !== null ? sides[held] : sides[0];
+    chosen = ARMS[(ARMS.indexOf(who.arm) + 1) % ARMS.length];
+    var calmed = calm;
+    calm = true;
+    if (held !== null) equip(held, chosen); else sides.forEach(function (s, k) { equip(k, chosen); });
+    calm = calmed;
+    armed.textContent = ARM_NAMES[chosen];
+    if (held !== null) { label(held); if (aim) shade(aim); }
+    mapped();
+    if (held !== null && !over) tell('Your man takes up ' + ARM_WORDS[chosen] + '.');
+  }
+  armed.addEventListener('click', function (e) { e.stopPropagation(); change(); armed.blur(); });
+  // Where each man's body is: read from hits.png once somebody plays.
+  var bodies = null, sheet = new Image();
+  sheet.onload = function () {
+    var c = document.createElement('canvas');
+    c.width = sheet.width; c.height = sheet.height;
+    var pen = c.getContext('2d');
+    pen.drawImage(sheet, 0, 0);
+    try { bodies = pen.getImageData(0, 0, c.width, c.height); } catch (e) { }
+  };
+  function body(guard, x, y) {
+    var col = Math.floor(x / CELL), row = Math.floor(y / CELL);
+    return !!bodies && col >= 0 && col < COLS && row >= 0 && row < bodies.height &&
+      bodies.data[4 * (row * bodies.width + ALL.indexOf(guard) * COLS + col) + 3] > 127;
+  }
+  // Where swordsman i's blade first meets the other man, going out from the cross, in the other's picture
+  // (hit); or, if it lies on the part of the other's blade that stops it, where they touch (block): a blade that
+  // is on the other's blade there does not score, nor one that his cross keeps off his hands (see THE CROSS). The two pictures face each other, so a point x across in one is gap - x
+  // across in the other. `mine` and `theirs` ask it of guards other than the ones the two are in.
+  function touch(i, mine, theirs) {
+    var all = reach(i, mine, theirs);
+    return !all.hit ? null : all.firm ? { block: all.firm } : { hit: all.hit };
+  }
+  var pointing = false;                  // a blade is being asked about as a thrust, not as a cut (see THE THRUST)
+  // The same, all the answers at once: where my blade is on him (hit), where the two blades touch (met) and where
+  // mine lies on his cross and is kept off his hands by it (cross), as the two stand or `nearer` steps closer than
+  // that. stop is where my blade lies on his sword anywhere, blade or cross: that holds the two apart (bound). firm
+  // is where his sword stops mine: on his cross, or on the part of his blade that can stop it, which is the half
+  // of it from the cross for a thrust and all of it for a cut (see THE STRONG). Only the part of my blade that wounds
+  // can be on him: for a cut from EDGE to SHORT of it, for a thrust the last quarter (TIP). `pointing` says which is asked.
+  // THE CROSS (Paul, 2026-12-09: "There are too many hand hits in both versions of the game. The crossguard should
+  // protect you from a hand hit when it is in alignment with the incoming strike"). A sword's cross runs CROSS to
+  // each side of where its blade begins, square to the blade, and the hands are on the GRIP behind it. A blade that
+  // would touch a man within HANDS of his grip, and lies on his cross as it does, is stopped there: it came at his
+  // hands along his sword. A blade that comes at them from the side, or past a sword that points away from it, finds
+  // them bare. Before this, two touches in three at the edge of reach were on the hands; the cross stops rather more
+  // than half of those.
+  var CROSS = 34, GRIP = 95, HANDS = 45;
+  var STRONG = 1, STOUT = 0.5;           // how much of a blade, from the cross, stops a cut, and a thrust (see THE STRONG)
+  var EDGE = 0.6, SHORT = 0.9;           // a cut wounds with the part of its blade from the one to the other, counted from the cross
+  var TIP = 0.75;                        // a thrust wounds with what is beyond this much of its blade, toward the point
+  function off(x, y, ax, ay, bx, by) {   // how far a point is from the line between two others
+    var ex = bx - ax, ey = by - ay, u = Math.max(0, Math.min(1, ((x - ax) * ex + (y - ay) * ey) / (ex * ex + ey * ey)));
+    return Math.sqrt((x - ax - u * ex) * (x - ax - u * ex) + (y - ay - u * ey) * (y - ay - u * ey));
+  }
+  function reach(i, mine, theirs, nearer) {
+    var j = foe(i), faced = sides[i].side !== sides[j].side, sign = faced ? -1 : 1;
+    theirs = theirs ? pic(sides[j], theirs) : sides[j].at;
+    var b = typeof mine === 'object' && mine ? mine : BLADES[pic(sides[i], mine) || sides[i].at], his = BLADES[theirs];
+    // two who face each other: a point x across in my picture is gap - x across in his. Behind a man who has his back
+    // to me (A NEW CHALLENGER) my picture is the same way round as his, and gap is how far back from it mine is
+    var gap = faced ? SPAN - STEP * WIDE * (sides[i].steps + sides[j].steps + (nearer || 0)) : STEP * WIDE * (sides[i].steps + (nearer || 0) - sides[j].steps);
+    var ax = gap + sign * b[0], ay = b[1], dx = sign * (b[2] - b[0]), dy = b[3] - b[1];      // my blade in his picture: a + t d
+    var ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;   // his blade: his cross + u e
+    var run = Math.sqrt(len), sx = ey / run * CROSS, sy = -ex / run * CROSS;   // his cross: its middle, less and plus s
+    var hit = null, met = null, least = PARRY, cross = null, nigh = PARRY, strong = null, firm = PARRY, edge = !pointing, share = edge ? STRONG : STOUT, from = edge ? EDGE : TIP, upto = edge ? SHORT : 1, first = null;
+    for (var t = 0; t <= 1; t += 0.02) {
+      var x = ax + t * dx, y = ay + t * dy;
+      var u = Math.max(0, Math.min(1, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
+      var px = his[0] + u * ex, py = his[1] + u * ey, apart = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+      if (apart <= least) { least = apart; met = [(x + px) / 2, (y + py) / 2]; }
+      if (u > share) { px = his[0] + share * ex; py = his[1] + share * ey; apart = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py)); }
+      if (apart <= firm) { firm = apart; strong = [(x + px) / 2, (y + py) / 2]; }      // on the part of his blade that stops mine
+      var by = off(x, y, his[0] - sx, his[1] - sy, his[0] + sx, his[1] + sy);
+      if (by <= nigh) { nigh = by; cross = [x, y]; }
+      var keen = t >= from - 0.001 && t <= upto + 0.001;       // the part of my blade that wounds
+      if ((!first || !hit && keen) && body(theirs, x, y)) {
+        if (!first) first = [x, y];                             // where my blade first lies on him, for his cross
+        if (keen) hit = [x, y];                                 // where the part of it that wounds does
+      }
+    }
+    if (cross && !(hit && off(first[0], first[1], his[0], his[1], his[0] - ex / run * GRIP, his[1] - ey / run * GRIP) <= HANDS)) cross = null;
+    return { hit: hit, met: met, cross: cross, stop: met || cross, firm: strong || cross, strong: strong };
+  }
+  // Swords that touch hold the two men apart (Paul, 2026-12-07: "the sword parry should stop the figures from
+  // getting closer together when the swords are in contact. Instead of letting the swords slide past each other
+  // like it is now, it should stop"). Neither man can step in while the blades touch, nor take a step that would
+  // carry one blade through the other without their meeting at its end. Before this a blade that had been stopped
+  // went on to its man as soon as either stepped in, in 79 of the 198 pairs of guards in which it reaches him.
+  // A step back, or a change of guard by either, frees them. bound() is where they touch, in the right-hand
+  // man's picture, or null if a step in is free. A blade that lies on the other's cross, kept off his hands, holds
+  // them apart in the same way: a step in would carry it past the cross.
+  function bound(i) {                    // for a step in by swordsman i: { on: the man in whose picture, at: where }, or null
+    var j = foe(i), a = i, b = j, his = null;
+    if (foe(j) === i) { a = Math.min(i, j); b = i + j - a; his = reach(b).cross; }      // two who face each other: asked of the first of them
+    var mine = reach(a);
+    var now = mine.met || mine.cross || (his ? [SPAN - STEP * WIDE * (sides[a].steps + sides[b].steps) - his[0], his[1]] : null);
+    if (now || reach(a, null, null, 1).met) return now ? { on: b, at: now } : null;         // touching; or the step ends with them touching
+    for (var part = 0.25; part < 1; part += 0.25) {
+      var through = reach(a, null, null, part).met;
+      if (through) return { on: b, at: through };
+    }
+    return null;
+  }
+  function closer(i) {                   // swordsman i takes a step in, if the swords let him
+    var at = bound(i);
+    if (at) spark(at.on, at.at); else place(i, sides[i].steps + 1);
+    return !at;
+  }
+  // After every change of guard (by `mover`) or step (null): a blade that has just come to touch the
+  // other man, or touches him again in a new guard, leaves its mark and takes his hit points. A blade
+  // that has just been stopped by the other's, or is stopped again in a new guard of either, throws sparks.
+  // CUTS. In a bout of the cutting game none of that holds: only a cut scores, a change of guard by `mover`. sweep() follows his blade
+  // from the guard he left to the guard he is in, a little at a time (between: the cross goes straight from the
+  // one place to the other and the blade turns the short way round, so a sword from behind the head comes down
+  // over the top and one from low behind comes up from below). Where it first comes within PARRY of the strong
+  // of the other's blade, or is kept off his hands by his cross, it is stopped (block); where it first comes on to the other man it is a touch (hit). A blade that was
+  // on him, or on his sword, before the cut began has to come off and on again to count. A touch lands SWING
+  // later, if the same cut still gets there then: a sword put in its way meanwhile stops it, with sparks.
+  // THE STRONG (Paul, 2026-12-09: "On thrust, any sword contact should do the blue sparks as you have it already. On
+  // cut, it should be different. Only the "strong" of the blade should stop the cut. We can model it as the last half
+  // of the sword doesn't stop it, but the half of the sword closest to the hands does stop it"). So a cut goes through
+  // the half of a blade toward its point, with no sparks, and on to the man. And a little later: "Also, even on the
+  // thrust, the last third of the blade should not stop the thrust": in thrust the two thirds of a blade from the
+  // cross stop a point, with sparks, and the last third does not. And then, of the cut: "we could say more nuance:
+  // that the person is cutting the last third of their sword by the tip matters. And the person is defending the
+  // first third of their sword closest to their hands Matters for the purposes of opposition and the blue sparks."
+  // So in cut the third of a blade nearest the hands stops a cut (STRONG), whatever part of the cutting blade meets
+  // it, and only the last third of the cutting blade wounds (EDGE). The middle third does neither. Blades that touch
+  // anywhere still hold the two apart (bound).
+  // That was played for eight minutes. Paul, 22:13: "There's something really weird with the cuts, where it feels like
+  // I want to be able to cut with the last half of my blade (i.e., by the tip). Also, the thrust can only thrust the
+  // last quarter of the blade. Cuts should be able to defend with the full blade. Thrust should be only able to defend
+  // with the back half of the blade. So then we'll end up with cuts being more defensive and thrust being more
+  // offensive in a way or manner." So now: in cut the whole of a blade stops a cut (STRONG = 1) and the last half of
+  // the cutting blade wounds (EDGE); in thrust the half of a blade nearest the hands stops a point (STOUT) and the
+  // last quarter of the thrusting blade wounds (TIP). His cross goes by where a blade first lies on him, whatever
+  // part of it wounds.
+  // And of the cut again, 22:53: "For cutting, only the center of percussion should count for scoring hits. By that,
+  // I mean not the 10% by the tip and not the 60% by the hands. So it's roughly a third of the blade, but it's not a
+  // third of the blade. It's by the tip. It's pulled back." So a cutting blade wounds from EDGE to SHORT of its
+  // length, and the last tenth by the point does not. The swish is darker where that part goes, and the dotted
+  // line is the way its middle will go.
+  // The cut is seen as it goes (swish): the blade's way is drawn in the air, as far as it gets.
+  var FINE = 10, calm = false;                         // the farthest the point goes between two looks at it (the picture's pixels)
+  function between(from, to, part) {
+    var a = BLADES[from], b = BLADES[to];
+    var turn = Math.atan2(b[3] - b[1], b[2] - b[0]) - Math.atan2(a[3] - a[1], a[2] - a[0]);
+    if (turn > Math.PI) turn -= 2 * Math.PI; else if (turn < -Math.PI) turn += 2 * Math.PI;
+    var la = Math.sqrt((a[2] - a[0]) * (a[2] - a[0]) + (a[3] - a[1]) * (a[3] - a[1]));
+    var lb = Math.sqrt((b[2] - b[0]) * (b[2] - b[0]) + (b[3] - b[1]) * (b[3] - b[1]));
+    var size = la + part * (lb - la), lean = Math.atan2(a[3] - a[1], a[2] - a[0]) + part * turn;
+    var x = a[0] + part * (b[0] - a[0]), y = a[1] + part * (b[1] - a[1]);
+    return { blade: [x, y, x + size * Math.cos(lean), y + size * Math.sin(lean)], far: Math.max(la, lb) * Math.abs(turn) + Math.abs(b[0] - a[0]) + Math.abs(b[1] - a[1]) };
+  }
+  // THROUGH HIM (Paul, 2026-12-09 22:15: "there have been several times when I got into measure with the cut, and I
+  // cut through the guy, and the tip of the cut didn't score the hit"). A blade that lay on the other man before the
+  // cut began had to come off him and on again to count, so a cut begun in measure, where most guards already lie on
+  // him, went through him for nothing: at seven steps in that was three cuts in ten of those that pass over him, and
+  // at eleven it was half. Now such a blade is a touch once it has been drawn SLICE across him (as far as its point
+  // goes) clear of his sword; one that only lifts off him is still nothing, and one that is drawn that far across
+  // him along his sword is stopped by it, with sparks.
+  // And again (Paul, 22:39: "I'm finding that sometimes I cut, and I go through the person's body, and it's not
+  // registering the cut. The cut cuts a broad swath"). By script, of the visitor's cuts that were on their way to
+  // the other man, five in eleven still came to nothing with no sign: three because they landed within 900 ms of
+  // his last touch, and two because the other man had changed his guard or stepped before they landed. So in the
+  // cutting game one man's touches need only be SOON apart (a cut made once the last has landed counts), and a cut
+  // that was going to touch lands where it was going, unless a sword has been put in its way meanwhile.
+  // IN THE WAY (Paul, 2026-12-11: "I am finding that for larger cuts the line does not protect me, and the opponent
+  // can hit my hands mid cut, which is surprising"). A man's sword was taken to lie in the guard he had chosen from
+  // the moment he chose it, though it is SWING getting there. So through a big cut it stopped nothing on its way:
+  // a blade that crossed its path, where the swish is drawn, went through to him. Now a sword on its way to a guard
+  // also stops what it meets as it goes, where it is at each moment (wielded), by the rule of a sword at rest: the
+  // whole of its blade stops a cut, the half nearest the hands a thrust. It stops as well, as before, whatever the
+  // guard it is going to would stop (mine: with the moving sword alone the other man's answer, which sets out
+  // QUICKLY after the cut and is still on its way when the cut lands, would stop less than it did). So what was
+  // stopped is still stopped, but for a few cuts in a thousand: a cut is followed in finer steps while the other
+  // sword moves. By script, of blows begun 150 ms into a man's cut, one in seven fewer reach him and one in five fewer
+  // his hands. Of a man whose sword stops a cut as he cuts, see THE BIGGER CUT.
+  // THE LINE (Paul, 2026-12-11 22:38, of that: "the larger cuts dont feel any different yet. this makes the advanced
+  // mode of 1 v 2 impossible"). The sword on its way stopped only what met it where it was at that moment, and two
+  // swords that cross each other's paths seldom do that: one is past before the other comes. So the visitor's man
+  // has more: for as long as his sword is on its way it stops whatever crosses the path of his cut, anywhere on it
+  // (trail: the sword every WAY its point goes; clash: where a blade comes on the strong of any of those). That is
+  // the swish as it is drawn, and a big cut has a big one. A blade that lies in that path already is stopped at
+  // once: it need not come off and on again, as it must with a sword at rest, for his sword is coming through where
+  // it is. By script, of blows begun 150 ms into his cut that would touch him if he stood in the guard he is cutting
+  // to, 27 in 100 still touch him when his cut is a big one (a point that goes 800 or more), 33 when it is a middle
+  // one and 42 when it is small; with the sword as it was at that moment alone it was 80, 85 and 84.
+  // Mine, all of it: that it is the whole path, the part the sword has not yet come to as well as the part it has
+  // left; and that only the visitor's man has it. With both men so covered, a player by script who made a big cut
+  // every 800 ms was touched a third less often and touched the other man half as often, since most of his cuts
+  // met the path of some move of the assalto. The other man's sword stops on its way what it did (IN THE WAY), and
+  // he has his answer besides.
+  function wielded(j, when) {            // swordsman j's blade at a moment, if it is on its way to his guard; null when it is there
+    var s = sides[j], part = s.was && s.was !== s.at ? (when - s.since) / SWING : 1;
+    return part >= 1 ? null : between(s.was, s.at, Math.max(part, 0)).blade;
+  }
+  var WAY = 24;
+  function trail(j) {                    // swordsman j's sword all along the cut he is making
+    var s = sides[j], n = Math.max(1, Math.ceil(between(s.was, s.at, 0).far / WAY)), all = [];
+    for (var k = 0; k <= n; k++) all.push(between(s.was, s.at, k / n).blade);
+    return all;
+  }
+  function clash(i, b, blades) {         // where swordsman i's blade b comes on the part of any of the other's blades that stops it, or null
+    var j = foe(i), faced = sides[i].side !== sides[j].side, sign = faced ? -1 : 1, share = pointing ? STOUT : STRONG;
+    var gap = faced ? SPAN - STEP * WIDE * (sides[i].steps + sides[j].steps) : STEP * WIDE * (sides[i].steps - sides[j].steps);      // as in reach
+    var ax = gap + sign * b[0], ay = b[1], dx = sign * (b[2] - b[0]), dy = b[3] - b[1];
+    for (var p = 0; p < blades.length; p++) {
+      var his = blades[p], ex = his[2] - his[0], ey = his[3] - his[1], len = ex * ex + ey * ey;
+      for (var t = 0; t <= 1.001; t += 0.04) {
+        var x = ax + t * dx, y = ay + t * dy, u = Math.max(0, Math.min(share, ((x - his[0]) * ex + (y - his[1]) * ey) / len));
+        var px = his[0] + u * ex, py = his[1] + u * ey;
+        if ((x - px) * (x - px) + (y - py) * (y - py) <= PARRY * PARRY) return [(x + px) / 2, (y + py) / 2];
+      }
+    }
+    return null;
+  }
+  var SLICE = 80, SOON = 400;
+  // theirs: a guard the other man might take, to ask what it would do; was, at: a cut of his, if not his last, and when it began
+  function sweep(i, theirs, was, at, began) {
+    var s = sides[i], j = foe(i);
+    began = began || (was ? Date.now() : s.since) || Date.now();
+    was = was || s.was; at = at || s.at;
+    if (!was || was === at) return null;
+    var his = !theirs && wielded(j, began) ? between(sides[j].was, sides[j].at, 0).far : 0;      // his sword is on its way as this cut begins
+    var far = between(was, at, 0).far, looks = Math.max(8, Math.ceil(Math.max(far, his) / FINE)), path = his && j === held && !sides[j].stab ? trail(j) : null;
+    function look(k) {                   // my blade k looks on, against his guard and against his sword as it goes
+      var blade = k ? between(was, at, k / looks).blade : BLADES[was], all = reach(i, blade, theirs);
+      var when = began + k / looks * SWING, going = his ? wielded(j, when) : null;
+      // where his sword stops mine as it goes: where it is; or, the visitor's man's, all along its cut once that has begun (see THE LINE)
+      all.lined = !!going && !!path && when >= sides[j].since;
+      all.going = going ? clash(i, blade, all.lined ? path : [going]) : null;
+      return all;
+    }
+    var first = look(0), on = !!first.hit, bound = !!first.firm, caught = !!first.going, drawn = 0, kept = null, long = 0;
+    for (var k = 1; k <= looks; k++) {
+      var now = look(k);
+      if (!now.firm) bound = false; else if (!bound) return { block: now.firm, part: k / looks };
+      if (!now.going) caught = false; else if (!caught || now.lined) return { block: now.going, part: k / looks };
+      if (!now.hit) on = false;
+      else if (!on) return { hit: now.hit, part: k / looks };
+      else if (now.firm || now.going) { kept = kept || now.firm || now.going; long += far / looks; }      // across him, but along his sword
+      else if ((drawn += far / looks) >= SLICE) return { hit: now.hit, part: k / looks };
+    }
+    return kept && long >= SLICE ? { block: kept, part: 1 } : null;      // his sword kept it off him all the way
+  }
+  function judge(mover) {
+    if (!live()) { meet(mover); return; }
+    if (mover === null) { way(); if (afoot !== null) thrust(afoot, lunge(afoot)); return; }       // a step is not a cut
+    if (calm) return;
+    var s = sides[mover], rival = foe(mover), cut = thrusting ? null : sweep(mover), push = !(cut && cut.hit) ? lunge(mover) : null;      // the space bar's thrust is no cut
+    var stopped = !(push && push.hit) && cut && cut.block;       // a thrust that gets home is no cut, and the weak of his blade does not stop it
+    if (!parrying) { s.swung = Date.now(); s.heft = between(s.was, s.at, 0).far; }      // he is cutting, and how big a cut (see BEATEN BACK)
+    if (!thrusting) swish(mover, stopped ? cut.part : 1);
+    var was = s.was, at = s.at, began = s.since;         // this cut lands, whatever he does with his sword meanwhile
+    var mine = !parrying;                        // a sword put in the way of a cut drives nobody back
+    if (stopped) setTimeout(function () { spark(rival, stopped); if (mine) beaten(rival, between(was, at, 0).far, mover); }, cut.part * SWING * 0.8);
+    else if (!parrying) thrust(mover, push);
+    if (!cut || !cut.hit || parrying) return;            // a sword put in the way of a cut does not wound (see HE ANSWERS)
+    s.landing = setTimeout(function () { land(mover, was, at, cut.hit, began); }, SWING);
+    if (mover === held || demo) answer(mover);
+  }
+  // THE THRUST. A change of guard is judged as a cut first, as above. If the cut does not touch,
+  // the sword is asked about as a thrust, by the rules the thrusting game had (lunge): its own man going forward with it
+  // (FORWARD), the last quarter of it on the other man where it comes to rest (TIP), and only the half of the
+  // other's blade nearest his hands, or his cross, to stop it, on the way or at rest (STOUT). A thrust that gets home
+  // so is not a cut: the weak of his blade, which would have stopped a cut, throws no sparks and drives nobody back.
+  // (Mine. The other reading, that a sword which stops the cut stops the thrust too, let the weak of a blade stop
+  // thrusts that the thrusting game let through: 18, 60 and 70 of the 86, 220 and 138 that get home at seven, nine
+  // and eleven steps in, counted over every change of guard against every guard.) A step in with the point is
+  // judged in the same way. The thrust lands SWING later, when the sword has got there, and as a cut does it lands
+  // where it was going though he has moved (lodge), unless the strong of his sword is on the blade by then. The
+  // strong of a sword that stops a thrust throws sparks, and nobody gives ground for it.
+  function lunge(i) {                    // swordsman i's sword as a thrust: { hit } where it gets home, { block } where a sword stops it
+    var s = sides[i];
+    if (!s.onward) return null;
+    pointing = true;
+    var on = afoot === i ? null : sweep(i), met = touch(i);
+    pointing = false;
+    return on && on.block ? { block: on.block } : met;
+  }
+  function thrust(i, met) {              // met: lunge(i)
+    if (!met) return;
+    if (met.block) { spark(foe(i), met.block); return; }
+    clearTimeout(sides[i].homing);
+    sides[i].homing = setTimeout(function () { land(i, null, null, met.hit); }, SWING);
+  }
+  function lodge(i, hit) {               // that thrust as it lands: stopped, or home where it is now or where it was going
+    pointing = true;
+    var all = reach(i);
+    pointing = false;
+    return all.firm ? { block: all.firm } : { hit: all.hit || hit };
+  }
+  // HE ANSWERS. The other man may put his sword in the way of a cut that is coming on to him: he goes, QUICKLY
+  // after it begins, to the guard nearest his own that stops it, if there is one. That only stops the cut: it was
+  // his own cut too, and could touch, and by script it touched the man who had cut in a third of the cuts he
+  // answered and in half of the big ones (those that drive a man three steps: see BEATEN BACK), one in ten of them
+  // on the hands (Paul, 2026-12-11: "the opponent can hit my hands mid cut, which is surprising"). Not asked for in
+  // so many words: mine. He does it GUARD of the time, and WISER more for each level; but a cut he has seen among the visitor's
+  // last SEEN different cuts (the same two guards, the same way) he stops KNOWN of the time, so the same cut over and over wins
+  // nothing.
+  var GUARD = 0.25, WISER = 0.07, KNOWN = 0.85, SEEN = 3, QUICKLY = 150, seen = [];
+  function answer(i) {
+    var s = sides[i], j = foe(i), he = sides[j], coming = s.was + ' ' + s.at, known = seen.indexOf(coming) >= 0;
+    if (known) seen.splice(seen.indexOf(coming), 1);
+    seen.push(coming);
+    if (seen.length > SEEN) seen.shift();
+    if (Math.random() >= (known ? KNOWN : GUARD + WISER * level)) return;
+    var stops = ring(he).filter(function (g) { var met = g !== he.at && sweep(i, g); return met && met.block; });   // a guard of the game: not one of the end's
+    if (!stops.length) return;
+    function far(g) { return between(he.at, g, 0).far; }
+    var guard = stops.reduce(function (a, b) { return far(b) < far(a) ? b : a; });
+    setTimeout(function () {
+      if (!(demo || held === i) || over || !he.life || s.was + ' ' + s.at !== coming) return;
+      he.doing = null;                   // under him, the guard's name: this is not in the assalto
+      parrying = true;
+      show(j, guard);
+      parrying = false;
+    }, QUICKLY);
+  }
+  // FORWARD (Paul, 2026-12-09 22:25: "for the thrust, you should only score a point if you're moving forward"). A
+  // blade on the other man is a touch only if its own man has just gone forward with it: a step in, or a change to
+  // a guard whose point is nearer the other man than the last one's was (onward). A man who walks on to a point held
+  // still takes nothing from it, nor one who opens his sword to it; the point has to be pushed home, by a step in or
+  // a guard farther forward. Before this a blade scored when it first came to lie on a man, whoever had moved. (That
+  // was the thrusting game's rule, and it is the thrust's now: see lunge.)
+  function meet(mover) {                 // with nobody playing, or a bout over: nothing scores, and a blade that is stopped throws sparks
+    sides.forEach(function (s, i) {
+      var met = touch(i) || {};
+      if (met.block && (!s.stopped || mover !== null) && !over) spark(foe(i), met.block);
+      s.stopped = !!met.block;
+    });
+  }
+  // A blow that is going to touch has not hit yet: it lands SWING later (see judge and thrust). A cut lands if the
+  // same cut still gets there then, and a sword put in its way meanwhile stops it, with sparks; a thrust lands unless
+  // the strong of his sword is on the blade by then (lodge). A man who only moves away is still hit: the blow lands
+  // where it was going. (Paul, 2026-12-06, of the first game: "some of the sword parries aren't really working. I
+  // keep getting hit through my sword": the hit was counted the moment a guard changed, while the pictures were
+  // still changing.)
+  function land(i, was, at, hit, began) {    // was, at, began: the cut that is landing (a thrust has none); hit: where it was going to touch
+    var j = foe(i), on = live() && sides[j].life > 0, s = sides[i], met = on && (was ? sweep(i, null, was, at, began) : lodge(i, hit)) || {};
+    if (was && hit && !met.block && !met.hit && on) met = { hit: hit };      // he only moved: it lands where it was going
+    if (met.block) { spark(j, met.block); if (was) beaten(j, between(was, at, 0).far, i); }
+    if (met.hit && Date.now() - s.scored > SOON) { blot(j, met.hit); score(i, j); }
+  }
+  // BEATEN BACK (Paul, 2026-12-09 22:39: "sometimes I wonder if, when I do a cut and it hits their thrust, it should
+  // not beat the point or force them back slightly. Forcing the man slightly is probably easier to implement"). In
+  // the cutting game a man whose sword stops a cut gives a step of ground, if he has room. It holds for both men.
+  // But not a man who is cutting (Paul, 22:53: "The person who's cutting should not be driven back"): his own cut
+  // began less than BUSY ago. When the other man put his sword in the way of the visitor's cut (answer), that was
+  // a cut of his own in this game's eyes, it met the visitor's blade, and the visitor was driven back. An answer
+  // is not a cut for this: he who answers is driven back, and he who cut is not.
+  // And how far (Paul, 2026-12-11: "for a cut forcing the opponent back, maybe that should be commensurate with the
+  // size of the cut"): a step for a cut whose point goes less than HEFT on its way (the picture's pixels: between's
+  // `far`, about a blade and a third), and a step more for each HEFT more, up to MOST. So a small change of guard
+  // drives him a step, as every cut did, and a cut from over the head or from behind drives him three, which is one
+  // of the assalto's strides. The whole cut is counted, wherever on its way it was stopped (mine).
+  // THE BIGGER CUT (Paul, 2026-12-11 22:38, of that: "the larger cuts dont feel any different yet. this makes the
+  // advanced mode of 1 v 2 impossible"). By script they seldom drove anybody: every move of the other man's assalto is
+  // a cut of his, he makes one within a second or so of each of the visitor's, and for BUSY after it he was not to be
+  // driven. In three bouts of big cuts played by script his sword stopped the visitor's 43 times, and 35 of them found him
+  // cutting and drove him nowhere. So now the other man, cutting, is driven by a bigger cut than his own, as far as
+  // a cut would drive him whose point went only as much farther as this one's does than his: a cut from over the
+  // head into a small change of guard still drives him three, into a cut nearly its own size one, and into a bigger
+  // one not at all. And when it is his cut that is stopped, by the sword of a man who is making a bigger one, he is
+  // driven by as much as that one is bigger: of two cuts made at once the smaller gives way. It holds for the man
+  // behind the visitor's as for the man in front, and for both of the two left to themselves.
+  // The visitor's man is as he was: while he cuts he is not driven back, whatever the size of the other's cut
+  // (Paul's rule of 2026-12-09, above). Mine: that the rule is kept for him alone.
+  // A sword put in the way of a cut (answer) still drives nobody.
+  var BUSY = SWING + QUICKLY, parrying = false, HEFT = 400, MOST = 3;
+  function weigh(size) {                 // the steps a cut drives a man who stops it: size is how far its point goes
+    return Math.min(MOST, 1 + Math.floor((size || 0) / HEFT));
+  }
+  function beaten(i, size, by) {         // swordsman i's sword has stopped a cut of that size, of swordsman `by`
+    var s = sides[i];
+    if (!live()) return;
+    if (Date.now() - (s.swung || 0) < BUSY) {    // he is cutting: the smaller cut of the two gives way, by as much as it is smaller; never the visitor's man
+      if (size > s.heft) { if (i !== held) driven(i, size - s.heft); }
+      else if (size < s.heft && by !== held && sides[by].life) driven(by, s.heft - size);
+    } else driven(i, size);
+  }
+  function driven(i, size) {             // he gives the ground that a cut of that size takes, as far as he has room
+    var s = sides[i];
+    for (var n = weigh(size); n > 0 && s.steps > -room() && !crowded(i, s.steps - 1); n--) place(i, s.steps - 1);
+  }
+  // `at` is in swordsman i's picture, which may have walked; the sparks go on top of both men.
+  var sparked = 0;
+  function spark(i, at) {
+    if (Date.now() - sparked < 150) return;          // both blades are stopped at the one spot
+    sparked = Date.now();
+    var x = (at[0] - BEHIND) / WIDE + STEP * sides[i].steps, burst = document.createElement('b');
+    burst.className = 'spark';
+    burst.style.left = (sides[i].side === 'right' ? 1 - x : x) * 100 + '%';
+    burst.style.top = at[1] / PIC[1] * 100 + '%';
+    for (var k = 0, spin = Math.random() * 360; k < 8; k++) {
+      var ray = document.createElement('i');
+      ray.style.rotate = Math.round(spin + k * 45 + Math.random() * 26) + 'deg';
+      ray.style.scale = (0.6 + Math.random() * 0.7).toFixed(2);
+      burst.appendChild(ray);
+    }
+    duel.insertBefore(burst, sides[0].button);
+    setTimeout(function () { burst.remove(); }, 580);
+  }
+  function score(i, j) {                 // swordsman i has touched swordsman j
+    var s = sides[i], o = sides[j];
+    s.scored = Date.now();
+    s.on = j;
+    if (o.due && o.on === i) {           // he touched me a moment ago: a double, one each, and both begin again
+      clearTimeout(o.due);
+      o.due = null;
+      s.streak = o.streak = 0;
+      hurt(s, 1); hurt(o, 1);
+      settle();
+    } else s.due = setTimeout(function () {    // nothing came back: a clean touch, worth one more than his last
+      s.due = null;
+      o.streak = 0;
+      hurt(o, ++s.streak);
+      settle();
+    }, AFTER);
+  }
+  function hurt(s, by) {
+    s.life = Math.max(s.life - by, 0);
+    pips(s);
+    label(sides.indexOf(s));
+  }
+  function pips(s) {                     // each man's hearts are lost from the middle of the page outward
+    while (s.row.children.length < s.full) s.row.appendChild(document.createElement('i'));
+    while (s.row.children.length > s.full) s.row.lastChild.remove();
+    Array.prototype.forEach.call(s.row.children, function (pip, k) {
+      pip.classList.toggle('lost', s.row.classList.contains('right') ? k < s.full - s.life : k >= s.life);
+    });
+    // A man down to one heart: it flashes until the bout is over (Paul, 2026-12-07: "Went down to the single
+    // heart, then make that heart flash").
+    s.row.classList.toggle('last', s.life === 1 && live());
+  }
+  function settle() {                    // a man with nothing left is beaten; some seconds later both are let go
+    var mob = sides.length > 2;
+    if (mob) {                           // two against one: one of the pair who is beaten stands where he fell, and the bout goes on
+      sides.forEach(function (s, k) { if (k !== held && !s.life && !s.down) fall(k); });
+      if (sides[held].life && rivals().length) {
+        if (!sides[facing].life) setTimeout(function () { if (!over && sides.length > 2 && !sides[facing].life) turnabout(); }, 400);
+        return;
+      }
+    } else if (sides[0].life && sides[1].life) return;
+    over = true;
+    called = held !== null ? ended() : null;
+    shade(null);
+    if (mob) tableau();
+    sides.forEach(function (s) { pips(s); });
+    clearTimeout(timer); clearTimeout(feinting);
+    if (held !== null) {
+      died = !sides[held].life ? held : null;
+      if (sides[held].life) { risen = level < MORE + FAST; level = Math.min(level + 1, MORE + FAST); }    // a win: harder
+      else if (rivals().length) level = Math.max(level - 1, 0);                                    // a loss: easier
+      tell(verdict(), true);
+    }
+    charted();
+    duel.classList.add('over');
+    // the three stand between the two, toward the beaten man, clear of the winner's sword
+    function up(side) { return sides.some(function (s) { return !s.gone && s.side === side && s.life; }) ? 1 : 0; }
+    var lean = 50 + 5 * (up('left') - up('right')) + '%';
+    if (three) three.style.left = lean;
+    sides.forEach(function (s, i) {
+      clearTimeout(s.due); clearTimeout(s.landing); clearTimeout(s.homing);
+      s.due = null;
+      if (s.gone) return;
+      if (s.life) { show(i, WON); if (!mob) place(i, Math.min(s.steps, 0)); }        // the winner stands back (from the middle he walks back: see retreat)
+      else { show(i, lost(s)); wear(s); }                                  // the beaten man, his sword trailing behind him
+      s.name.textContent = caption(s);
+    });
+    if (called) shout(called);
+    backing = setTimeout(retreat, 300);
+    ending = setTimeout(function () { if (demo) spar(); else hold(null); }, demo ? 7000 : 12000);     // left to themselves, they begin again
+  }
+  function lost(s) {                     // the beaten man's guard: LOST where the window shows his whole sword, or TIGHT
+    var box = duel.getBoundingClientRect(), beside = Math.min(box.left, document.documentElement.clientWidth - box.right);
+    var down = pic(s, LOST), point = Math.min(BLADES[down][0], BLADES[down][2]) / PIC[1] * box.height;      // his point, from the edge of his picture
+    return beside + point >= (BEHIND / WIDE + BACK * STEP) * box.width ? down : pic(s, TIGHT);   // as he stands BACK from his mark
+  }
+  var backing = null, three = null;
+  function retreat(pace) {               // and both go to stand BACK from their marks, a step at a time
+    var far = 0;
+    sides.forEach(function (s, i) {
+      if (s.gone) return;
+      far = Math.max(far, Math.abs(s.steps + BACK));
+      if (s.steps !== -BACK) place(i, s.steps + (s.steps > -BACK ? -1 : 1));
+    });
+    pace = pace || Math.min(130, 800 / far);         // however far the bout has ranged, there before the three come in
+    if (far > 1) backing = setTimeout(function () { retreat(pace); }, pace);
+  }
+  // The beaten man wears every touch of the bout. Each was made on him in some other guard, so each goes
+  // to the spot of the man as he now stands that is nearest where it fell.
+  function wear(s) {
+    s.wounds.textContent = '';
+    s.hurts.forEach(function (at) {
+      var best = at, least = Infinity;
+      for (var row = 0; bodies && row < bodies.height; row++) {
+        for (var col = 0; col < COLS; col++) {
+          var x = (col + 0.5) * CELL, y = (row + 0.5) * CELL, far = (x - at[0]) * (x - at[0]) + (y - at[1]) * (y - at[1]);
+          if (far < least && body(s.at, x, y)) { least = far; best = [x, y]; }
+        }
+      }
+      blot(sides.indexOf(s), best, true);
+    });
+  }
+  function blot(i, at, kept) {           // kept: it stays until the two are let go
+    var mark = document.createElement('i');
+    mark.style.left = at[0] / PIC[0] * 100 + '%';
+    mark.style.top = at[1] / PIC[1] * 100 + '%';
+    mark.style.rotate = Math.floor(Math.random() * 360) + 'deg';
+    sides[i].wounds.appendChild(mark);
+    if (kept) { mark.className = 'kept'; return; }
+    sides[i].hurts.push(at);
+    setTimeout(function () { mark.classList.add('gone'); }, 5000);
+    setTimeout(function () { mark.remove(); }, 6500);
+  }
+
+  // What the visitor's swordsman can be told to do.
+  function rung(up) {                    // the shadow goes to the next guard up (1) or down (-1), and round again; not the sword
+    if (over) return;
+    var all = ring(sides[held]);
+    shade(all[(all.indexOf(aim || sides[held].at) + up + all.length) % all.length]);
+  }
+  // SHADOW (Paul, 2026-12-08: "the click ... is the only thing that moves the guard. It would show the shadow of
+  // where you're intending to go, and that click would take you there"). aim is the guard the visitor means his
+  // man to cut to: the pointer over the picture, or up and down, choose it. His sword in that guard is shown
+  // faintly (ghost: that guard's picture, cut down to the sword and the hands on it), the way his point will go
+  // there is dotted in the air (way), and its piece of the map is marked. cut() takes his sword there, and the
+  // shadow stays where the sword was, so a second click cuts back (Paul, 2026-12-09: "a little weird. Try to do
+  // another spin at making that feel smooth": before this the shadow was the whole man a second time, and after a
+  // cut there was none until the mouse moved).
+  var aim = null, pointed = null, ghost = new Image(PIC[0], PIC[1]);
+  ghost.alt = '';
+  // THE AIR: a drawing over the two men, in the pixels of the guard pictures as the two stand on their marks.
+  var NS = 'http://www.w3.org/2000/svg', air = document.createElementNS(NS, 'svg'), dots = document.createElementNS(NS, 'path');
+  air.setAttribute('class', 'air');
+  air.setAttribute('viewBox', '0 0 ' + WIDE + ' ' + PIC[1]);
+  dots.setAttribute('class', 'way');
+  air.appendChild(dots);
+  duel.insertBefore(air, sides[0].button);
+  function aired(i, x, y) {              // a place in swordsman i's picture, in the air
+    var a = x - BEHIND + STEP * WIDE * sides[i].steps;
+    return (sides[i].side === 'right' ? WIDE - a : a).toFixed(1) + ' ' + y.toFixed(1);
+  }
+  function sword(guard) {                // the piece of a guard's picture that is the sword, for clip-path
+    var b = BLADES[guard], size = Math.sqrt((b[2] - b[0]) * (b[2] - b[0]) + (b[3] - b[1]) * (b[3] - b[1]));
+    var ux = (b[2] - b[0]) / size, uy = (b[3] - b[1]) / size;
+    return 'polygon(' + [[-GRIP - 18, 24], [-12, 24], [-12, CROSS + 12], [12, CROSS + 12], [12, 13], [size + 8, 8],
+      [size + 8, -8], [12, -13], [12, -CROSS - 12], [-12, -CROSS - 12], [-12, -24], [-GRIP - 18, -24]].map(function (at) {
+      return ((b[0] + at[0] * ux - at[1] * uy) / PIC[0] * 100).toFixed(2) + '% ' + ((b[1] + at[0] * uy + at[1] * ux) / PIC[1] * 100).toFixed(2) + '%';
+    }).join(', ') + ')';
+  }
+  function along(b, share) {             // the place a share of the way along a blade, from its cross
+    return [b[0] + share * (b[2] - b[0]), b[1] + share * (b[3] - b[1])];
+  }
+  function way() {                       // the way the middle of the part of his blade that wounds will go to the shadow
+    var d = '';
+    if (aim && held !== null) {
+      var s = sides[held], looks = Math.max(8, Math.ceil(between(s.at, aim, 0).far / 24));
+      for (var k = 0; k <= looks; k++) {
+        var at = along(between(s.at, aim, k / looks).blade, (EDGE + SHORT) / 2);
+        d += (k ? 'L' : 'M') + aired(held, at[0], at[1]);
+      }
+    }
+    dots.setAttribute('d', d);
+  }
+  function swish(i, part) {              // the way swordsman i's blade has just gone, as far as `part` of it
+    var s = sides[i];
+    if (!s.was || s.was === s.at) return;
+    var looks = Math.min(24, Math.max(6, Math.ceil(between(s.was, s.at, 0).far / 30))), last = BLADES[s.was];
+    var all = air.appendChild(document.createElementNS(NS, 'g'));
+    for (var k = 1; (k - 1) / looks < part; k++) {
+      var b = between(s.was, s.at, Math.min(k / looks, part)).blade, piece = all.appendChild(document.createElementNS(NS, 'path'));
+      piece.setAttribute('d', 'M' + aired(i, last[0], last[1]) + 'L' + aired(i, last[2], last[3]) + 'L' + aired(i, b[2], b[3]) + 'L' + aired(i, b[0], b[1]) + 'Z');
+      piece.style.animationDelay = Math.round((k - 1) / looks * SWING * 0.8) + 'ms';
+      var keen = all.appendChild(document.createElementNS(NS, 'path')), a = along(last, EDGE), c = along(last, SHORT), e = along(b, SHORT), f = along(b, EDGE);
+      keen.setAttribute('class', 'keen');                 // the part of the blade that wounds
+      keen.setAttribute('d', 'M' + aired(i, a[0], a[1]) + 'L' + aired(i, c[0], c[1]) + 'L' + aired(i, e[0], e[1]) + 'L' + aired(i, f[0], f[1]) + 'Z');
+      keen.style.animationDelay = piece.style.animationDelay;
+      last = b;
+    }
+    setTimeout(function () { all.remove(); }, SWING + 800);
+  }
+  function shade(guard) {
+    if (held !== null) guard = pic(sides[held], guard);
+    if (held === null || over || guard === sides[held].at) guard = null;
+    aim = guard || null;
+    if (!aim) ghost.remove();
+    else {
+      ghost.remove();                    // so that it comes again, and is the last picture of its side
+      ghost.className = 'ghost ' + sides[held].side + ' m' + held;
+      ghost.src = 'guard-' + aim + '.png';
+      ghost.style.clipPath = sword(aim);
+      duel.insertBefore(ghost, sides[held].button);
+    }
+    way();
+    if (held !== null) sides[held].name.textContent = caption(sides[held]);     // his guard, and the one he means
+    charted();
+  }
+  function cut() {
+    if (held === null || over || !aim) return;
+    var guard = aim, back = sides[held].at;
+    aim = null;
+    show(held, guard);
+    shade(back);                         // the shadow stays where the sword was
+    hurry(1100);
+  }
+  function act() {                       // a click, a tap on him, the Enter key: a cut
+    if (held !== null) cut();
+  }
+  function walk(right) {                 // a step to the right of the screen (1) or the left (-1)
+    var to = sides[held].steps + (sides[held].side === 'left' ? right : -right);    // counted toward the man he faces
+    if (over || to < -room() || crowded(held, to)) return;
+    if (to > sides[held].steps) closer(held); else place(held, to);
+  }
+
+  // The mouse map (Paul, 2026-12-06: "could we use the mouse?"; "the map can be useful as a guide below the game").
+  // The picture is cut into five columns and four rows, and the man who is held takes the guard of the piece
+  // the pointer is over: his shadow does, PAUSE after the pointer comes to the piece (see SHADOW). The guards are set out by where each puts the point
+  // (BLADES): the rows from the highest point to the lowest; the first column the sword behind him (AWAY), the
+  // other four from the point drawn back to the point that reaches farthest toward the other man. For the
+  // right-hand man it is turned round. The same map is drawn under the game (.map), where a press on a
+  // guard goes to it too: that is how a phone gets to a guard directly.
+  // The map is centred on the man (Paul, 2026-12-06: "if this is supposed to be centered on my fighter, then make
+  // it more clear"): the first column is everything behind his body, the other four are each COL of the picture's
+  // width and begin at his body (BODY across the picture when he is on his mark), and it goes with him as he
+  // steps. Its one empty piece has guardia di piede (Paul: "you could put PD in there"), at the foot of the first
+  // column, the lowest point of all.
+  var MAP = [['testa', 'megiaspada', 'pdfa', 'cls', 'cpdfa'],
+             ['cld', 'cla', 'intrare', 'croce', 'faccia'],
+             ['cll', 'fianco', 'becpos', 'cpdf', 'gin'],
+             ['piede', 'cpdfl', 'pdfl', 'beccesa', 'pdfst']];
+  var PAUSE = 60, BODY = 0.17, COL = 0.13;
+  var chart = document.querySelector('.map'), cells = {};
+  MAP.forEach(function (row) {
+    row.forEach(function (key) {
+      var cell = chart.appendChild(document.createElement('button'));
+      cell.type = 'button';
+      var img = cell.appendChild(new Image(PIC[0], PIC[1]));
+      img.alt = ''; img.src = 'guard-' + key + '.png';
+      cell.appendChild(document.createElement('span')).textContent = NAMES[key];
+      cell.drawn = img;
+      cell.addEventListener('click', function () { go(key); cell.blur(); });
+      cells[key] = cell;
+    });
+  });
+  // STOCCATA (Paul, 2026-12-11 23:10: "when i press the spacebar, it needs to do a thrust. ideally my mouse would decide
+  // the specific thrust. if my mouse is behind me that starts the other challenger"). The space bar thrusts on the line
+  // the mouse is on: his sword goes to the guard of that row of the map whose point reaches farthest toward the other
+  // man (the last column: cinghiara porta di ferro alta, guardia di faccia, guardia d'intrare non in largo passo, porta
+  // di ferro stretta, from the top), and he takes a step in with it if he has room and the swords let him. It is
+  // judged as a thrust alone, by the thrust's rules (see THE THRUST): no cut on the way, no swish, and none of a
+  // cut's cover (THE LINE). It counts as going forward whatever guard he leaves (FORWARD). A sword already in that
+  // guard is pushed home by the step. The shadow stays where the sword was, as after a cut.
+  // With the mouse behind his man (the first column of the map) the space bar does what it did before: it brings the
+  // new challenger, and after that it turns the visitor's man about. With no mouse the shadow says where: up and down
+  // can put it behind him.
+  // Mine: which guard is the thrust of each row, the step in, that a thrust has no cover, and that the mouse behind
+  // him still turns him once the challenger has come.
+  function mapped() {                    // the map in the weapon of the man who is held, or the one chosen
+    var s = held !== null ? sides[held] : { arm: chosen };
+    Object.keys(cells).forEach(function (key) {
+      var p = pic(s, key);
+      cells[key].drawn.src = 'guard-' + p + '.png';
+      cells[key].lastChild.textContent = NAMES[base(p)];
+    });
+  }
+  var thrusting = false;
+  function spot(guard) {                 // a guard's row and column on the map
+    for (var row = 0; row < MAP.length; row++) if (MAP[row].indexOf(guard) >= 0) return [row, MAP[row].indexOf(guard)];
+    return null;
+  }
+  function stoccata() {
+    if (held === null || over) return;
+    var s = sides[held], where = pointed || (mouse ? null : base(aim)), at = spot(where || base(aim) || base(s.at)) || [1, 4];
+    if (where && !at[1]) {               // behind him
+      if (sides.length > 2) turnabout(); else summon();
+      return;
+    }
+    var guard = pic(s, MAP[at[0]][MAP[0].length - 1]), back = s.at;
+    if (guard !== back) {
+      aim = null;
+      thrusting = true; show(held, guard); thrusting = false;
+      shade(back);                       // the shadow stays where the sword was
+    }
+    if (!crowded(held, s.steps + 1)) closer(held);       // the step in, no nearer than two men may stand
+    hurry(1100);
+  }
+  function go(guard) {                   // a press on the map: a cut straight to that guard
+    shade(guard);
+    cut();
+  }
+  function charted() {                   // the map shows where the held man's sword is, and faces as he does
+    if (!chart) return;
+    Object.keys(cells).forEach(function (key) {
+      cells[key].classList.toggle('at', held !== null && !over && sides[held].at === pic(sides[held], key));
+      cells[key].classList.toggle('aim', !!aim && held !== null && aim === pic(sides[held], key));
+    });
+    chart.classList.toggle('flip', held !== null && sides[held].side === 'right');
+  }
+  var fingered = 0;                      // when a finger last touched the page: its taps come as mouse moves too
+  ['touchstart', 'touchend'].forEach(function (kind) {
+    document.addEventListener(kind, function () { fingered = Date.now(); }, { passive: true });
+  });
+  function abreast(y) {                  // is the pointer level with the picture?
+    var box = duel.getBoundingClientRect();
+    return y >= box.top && y <= box.bottom;
+  }
+  var aiming = null, mouse = null;       // mouse: where the pointer last was, for a man who turns about under it
+  document.addEventListener('mousemove', function (e) {
+    if (Date.now() - fingered < 1000) return;
+    mouse = [e.clientX, e.clientY];
+    point(e.clientX, e.clientY);
+  });
+  function point(x, y) {
+    if (held === null || over) return;
+    if (!abreast(y)) return;             // above or below the picture the mouse is only a mouse, and the shadow stays
+    var box = duel.getBoundingClientRect();
+    var across = (x - box.left) / box.width;
+    if (sides[held].side === 'right') across = 1 - across;
+    var ahead = across - BODY - STEP * sides[held].steps;       // how far in front of his body the pointer is
+    var guard = MAP[Math.min(3, Math.floor((y - box.top) / box.height * 4))][ahead < 0 ? 0 : Math.min(4, 1 + Math.floor(ahead / COL))];
+    if (guard === pointed) return;       // only another piece of the map moves the shadow, once the pointer has been there PAUSE
+    pointed = guard;
+    clearTimeout(aiming);
+    aiming = setTimeout(function () { if (pointed === guard) shade(guard); }, PAUSE);
+  }
+
+  var finger = null, touched = 0;        // a finger down on the picture, and when one last came off it
+  sides.forEach(function (s, i) {
+    label(i);
+    s.button.addEventListener('click', function () {
+      if (finger && finger.moved) return;
+      if (demo) hold(null);                                    // they were fighting each other: they stop, and he is told to press one
+      else if (held === null) hold(i);
+      else if (Date.now() - touched > 800) act();              // the mouse: a click anywhere on the picture cuts, or parries
+      else if (held === i) act();                              // a finger: a tap on him cuts, or parries,
+      else hold(i);                                            // and a tap on the other man takes that one instead
+      s.button.blur();                    // leave the space bar free: on a button it would be a press
+    });
+  });
+  document.addEventListener('click', function (e) {
+    if (held === null || duel.contains(e.target) || e.target.closest('a, button')) return;
+    if (Date.now() - fingered < 1000) { if (!chart.contains(e.target)) hold(null); }    // a finger away from the picture lets him go
+    else if (abreast(e.clientY)) act();                         // a click beside the picture does too
+  });
+  var KEYS = { ArrowUp: [1, 0], w: [1, 0], ArrowDown: [-1, 0], s: [-1, 0],
+               ArrowLeft: [0, -1], a: [0, -1], ArrowRight: [0, 1], d: [0, 1] };
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var on = e.target.closest && e.target.closest('a, button');      // a key pressed on a link or a button is that one's
+    if (e.key === ' ' && !on) {          // the space bar changes weapon (see HIS WEAPON). It does not scroll the page either
+      e.preventDefault();
+      if (!e.repeat) change();
+      return;
+    }
+    if ((e.key === 'e' || e.key === 'E') && !on && held !== null) {      // E: a thrust, or with the mouse behind the visitor's man a new
+      e.preventDefault();                // challenger, and after that it turns him about (see STOCCATA)
+      if (!e.repeat) stoccata();
+      return;
+    }
+    if (demo && e.key === 'Enter' && !on) { hold(null); return; }     // the play button's key
+    if (held === null) return;
+    if (e.key === 'Escape') { hold(null); return; }
+    var key = KEYS[e.key.length === 1 ? e.key.toLowerCase() : e.key];
+    if (!key && (e.key !== 'Enter' || on)) return;
+    e.preventDefault();
+    if (!key) act(); else if (key[0]) rung(key[0]); else walk(key[1]);
+  });
+  // A finger dragged across the picture: every so far sideways is a step, every so far up or down a guard.
+  duel.addEventListener('touchstart', function (e) {
+    finger = held === null || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY };
+  }, { passive: true });
+  duel.addEventListener('touchmove', function (e) {
+    if (!finger || held === null) return;
+    e.preventDefault();
+    var x = e.touches[0].clientX, y = e.touches[0].clientY, dx = x - finger.x, dy = y - finger.y;
+    if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy)) {
+      walk(dx > 0 ? 1 : -1);
+      finger = { x: finger.x + (dx > 0 ? 24 : -24), y: y, moved: true };
+    } else if (Math.abs(dy) >= 34 && Math.abs(dy) >= Math.abs(dx)) {
+      rung(dy < 0 ? 1 : -1);
+      finger = { x: x, y: y, moved: true };
+    }
+  }, { passive: false });
+  duel.addEventListener('touchend', function () {
+    touched = Date.now();
+    setTimeout(function () { finger = null; }, 0);     // after the press that may follow
+  });
+  if (still) tell(''); else coin();      // the play button is there from the first; the two fight once every plate has come
+  wait(1700);
+  if (!still) {
+    if (document.readyState === 'complete') begin();
+    else window.addEventListener('load', begin);
+  }
+  function stock() {                     // every weapon's pictures, a while after the page has come, so that a change is quick
+    setTimeout(function () { ARMS_ORDER.forEach(function (key) { new Image().src = 'guard-' + key + '.png'; }); }, 3000);
+  }
+  if (document.readyState === 'complete') stock(); else window.addEventListener('load', stock);
+})();
+</script>
+</body></html>
