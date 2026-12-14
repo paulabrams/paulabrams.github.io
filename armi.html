@@ -19,10 +19,10 @@
 * { box-sizing: border-box; }
 body { margin:0; overflow-x:hidden; background:var(--paper); color:var(--ink);
   font-family: "EB Garamond", Garamond, Georgia, serif; font-size:19px; line-height:1.5; }
-/* the game has the page: as wide as lets the two be seen whole above the fold, with a little room left at each
-   side of the window for a man to back away into (see room() in the script). Paul, 2026-12-13: use more of the
-   page width — was 64vw / 1100px and left the strip feeling narrow on a wide screen. */
-main { width:min(88vw, calc((100vh - 298px) * 1.6528 + 48px)); min-width:min(100%, 720px); max-width:1500px; margin:0 auto; padding:18px 24px 80px; }
+/* the game has the page: nearly the full window width, with a little gutter each side so a man can back
+   away past the strip (see room() in the script). Paul, 2026-12-13: still too narrow at 88vw / 1500px and
+   the height-based width cap — use the page width; do not shrink the strip to keep it above the fold. */
+main { width:min(96vw, 100%); min-width:min(100%, 720px); margin:0 auto; padding:18px 24px 80px; }
 /* the breadcrumb is the one the primers' pages have (marozzo/style.css: Paul, 2026-12-10, "make sure you're handling
    the breadcrumb in the same way between the primo assalto, second assalto, and this game page"): the same words, at
    the top left, in the page's own type with the link in red. The page's name stands on the same line at the right,
