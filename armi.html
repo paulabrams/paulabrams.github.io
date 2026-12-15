@@ -163,7 +163,7 @@ kbd { display:inline-block; min-width:1.5em; padding:0 .35em; border:1px solid v
 .how .lead { margin:0 auto 1.1em; max-width:36em; text-align:center; font-size:.9em; font-style:italic; color:var(--muted); }
 .map { display:grid; grid-template-columns:repeat(5, 1fr); gap:6px; max-width:780px; margin:0 auto; }
 .map.flip { direction:rtl; }
-.map button { margin:0; padding:4px 2px 5px; border:1px solid #d8ccb0; background:#fbf6ea; color:var(--muted); direction:ltr;
+.map button { display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0; padding:4px 2px 5px; border:1px solid #d8ccb0; background:#fbf6ea; color:var(--muted); direction:ltr;
   font:inherit; font-size:.72em; font-style:italic; line-height:1.2; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .map button img { display:block; width:100%; height:auto; pointer-events:none; }
 .map.flip button img { transform:scaleX(-1); }
@@ -259,7 +259,9 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     // not a plate of his: our figure for the guard the first assalto ends in. The winner of a bout goes into it
     piede: "guardia di piede",
     // nor are these: our figures that have ended a bout (see WON and LOST), and one more that could end it
-    piede2: "guardia di piede", saluto: "porta di ferro alta, the feet together", spalla: "guardia di spalla"};
+    piede2: "guardia di piede", saluto: "porta di ferro alta, the feet together", spalla: "guardia di spalla",
+    // the other weapons' guards that the spadone has no plate of (books 1 and 2)
+    alta: "guardia alta", sopra: "guardia di sopra il braccio", sotto: "guardia di sotto il braccio"};
   // What I do next, by my guard and his. From the first assalto's paired drills where they pair two
   // guards (see tools/home_figures.py and open-issues.md in the hema repo); the rest fills the gaps.
   var RULES = {
@@ -288,7 +290,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
                faccia: 'cla', intrare: 'pdfl' };
   // The drills say nothing of the other plates, so each is answered as the guard above that it is most like.
   var LIKE = { megiaspada: 'cla', cpdf: 'pdfst', cpdfl: 'pdfl', cpdfa: 'pdfa', cls: 'cla', cld: 'testa', cll: 'pdfa',
-               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa', piede: 'pdfa', piede2: 'pdfa', saluto: 'pdfa', spalla: 'pdfa' };
+               fianco: 'pdfst', beccesa: 'intrare', gin: 'intrare', becpos: 'intrare', inastate: 'pdfa', piede: 'pdfa', piede2: 'pdfa', saluto: 'pdfa', spalla: 'pdfa',
+               alta: 'testa', sopra: 'testa', sotto: 'pdfa' };
 
   // In a bout of the long game the other man does not answer by these tables: he goes through an assalto (see follow).
   // ASSALTI begin: made by tools/home_assalto.py in the hema repo
@@ -534,8 +537,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   // to each of its pixels. BLADES is each sword from its cross to its point, in the picture's pixels.
   var ORDER = ['pdfa', 'pdfst', 'pdfl', 'cla', 'croce', 'faccia', 'testa', 'intrare', 'megiaspada', 'cpdf', 'cpdfl', 'cpdfa', 'cls', 'cld', 'cll', 'fianco', 'beccesa', 'gin', 'becpos', 'inastate', 'piede', 'piede2', 'saluto', 'spalla'];
   var BLADES = {pdfa: [603, 368, 873, 244], pdfst: [602, 454, 898, 482], pdfl: [592, 475, 836, 645], cla: [584, 332, 879, 303], croce: [611, 281, 907, 303], faccia: [683, 293, 974, 349], testa: [558, 234, 366, 8], intrare: [620, 247, 900, 346], megiaspada: [592, 262, 865, 147], cpdf: [595, 458, 885, 393], cpdfl: [536, 472, 787, 628], cpdfa: [669, 338, 947, 234], cls: [596, 360, 881, 279], cld: [290, 494, 8, 587], cll: [506, 488, 296, 664], fianco: [510, 426, 807, 421], beccesa: [614, 334, 871, 482], gin: [644, 270, 893, 430], becpos: [587, 317, 855, 445], inastate: [506, 357, 222, 512], piede: [580, 338, 579, 693], piede2: [542, 325, 478, 716], saluto: [608, 358, 879, 236], spalla: [502, 307, 274, 175]};
-  var ARMS_ORDER = ['spada-beccesa', 'spada-becpos', 'spada-cla', 'spada-cld', 'spada-cll', 'spada-cls', 'spada-croce', 'spada-faccia', 'spada-intrare', 'spada-pdfa', 'spada-pdfl', 'spada-pdfst', 'spada-testa', 'brocchiero-cla', 'brocchiero-cld', 'brocchiero-cls', 'brocchiero-cpdf', 'brocchiero-croce', 'brocchiero-faccia', 'brocchiero-intrare', 'brocchiero-pdfa', 'brocchiero-pdfl', 'brocchiero-pdfst', 'brocchiero-testa', 'pugnale-cla', 'pugnale-cld', 'pugnale-croce', 'pugnale-faccia', 'pugnale-intrare', 'pugnale-pdfa', 'pugnale-pdfl', 'pugnale-pdfst', 'pugnale-testa', 'targa-cla', 'targa-cld', 'targa-croce', 'targa-faccia', 'targa-intrare', 'targa-pdfa', 'targa-pdfl', 'targa-pdfst', 'targa-testa', 'rotella-cla', 'rotella-cld', 'rotella-croce', 'rotella-faccia', 'rotella-intrare', 'rotella-pdfa', 'rotella-pdfl', 'rotella-pdfst', 'rotella-testa', 'cappa-cla', 'cappa-cld', 'cappa-croce', 'cappa-faccia', 'cappa-intrare', 'cappa-pdfa', 'cappa-pdfl', 'cappa-pdfst', 'cappa-testa', 'due-cla', 'due-cld', 'due-croce', 'due-faccia', 'due-intrare', 'due-pdfa', 'due-pdfl', 'due-pdfst', 'due-testa'];
-  var ARMS_BLADES = {'spada-beccesa': [593, 225, 794, 352], 'spada-becpos': [568, 208, 777, 323], 'spada-cla': [442, 385, 656, 283], 'spada-cld': [261, 482, 204, 713], 'spada-cll': [515, 522, 784, 654], 'spada-cls': [555, 452, 786, 394], 'spada-croce': [595, 245, 832, 235], 'spada-faccia': [611, 273, 847, 251], 'spada-intrare': [663, 273, 900, 249], 'spada-pdfa': [551, 409, 746, 273], 'spada-pdfl': [322, 544, 441, 751], 'spada-pdfst': [552, 490, 781, 427], 'spada-testa': [607, 285, 777, 120], 'brocchiero-cla': [539, 437, 749, 326], 'brocchiero-cld': [294, 472, 213, 696], 'brocchiero-cls': [553, 461, 783, 400], 'brocchiero-cpdf': [609, 448, 835, 375], 'brocchiero-croce': [513, 288, 751, 282], 'brocchiero-faccia': [589, 367, 825, 345], 'brocchiero-intrare': [595, 423, 820, 347], 'brocchiero-pdfa': [537, 449, 763, 374], 'brocchiero-pdfl': [338, 542, 463, 745], 'brocchiero-pdfst': [589, 431, 819, 370], 'brocchiero-testa': [310, 192, 512, 68], 'pugnale-cla': [542, 481, 779, 463], 'pugnale-cld': [300, 494, 217, 718], 'pugnale-croce': [513, 329, 751, 328], 'pugnale-faccia': [532, 340, 770, 338], 'pugnale-intrare': [545, 434, 766, 344], 'pugnale-pdfa': [540, 449, 760, 359], 'pugnale-pdfl': [511, 538, 708, 673], 'pugnale-pdfst': [506, 460, 742, 431], 'pugnale-testa': [565, 283, 705, 90], 'targa-cla': [531, 429, 740, 315], 'targa-cld': [239, 424, 37, 550], 'targa-croce': [524, 270, 762, 262], 'targa-faccia': [589, 319, 827, 313], 'targa-intrare': [537, 432, 754, 335], 'targa-pdfa': [525, 453, 743, 357], 'targa-pdfl': [353, 525, 486, 722], 'targa-pdfst': [536, 427, 774, 426], 'targa-testa': [334, 172, 253, -52], 'rotella-cla': [520, 447, 729, 333], 'rotella-cld': [283, 473, 202, 697], 'rotella-croce': [553, 269, 791, 265], 'rotella-faccia': [611, 315, 848, 290], 'rotella-intrare': [587, 440, 811, 361], 'rotella-pdfa': [555, 459, 778, 375], 'rotella-pdfl': [332, 553, 462, 753], 'rotella-pdfst': [508, 461, 736, 393], 'rotella-testa': [328, 180, 542, 77], 'cappa-cla': [508, 414, 718, 302], 'cappa-cld': [280, 488, 210, 716], 'cappa-croce': [551, 240, 789, 240], 'cappa-faccia': [582, 310, 819, 298], 'cappa-intrare': [589, 392, 785, 256], 'cappa-pdfa': [612, 414, 811, 283], 'cappa-pdfl': [316, 544, 425, 756], 'cappa-pdfst': [512, 447, 746, 405], 'cappa-testa': [314, 184, 505, 43], 'due-cla': [524, 371, 626, 156], 'due-cld': [280, 469, 183, 686], 'due-croce': [564, 327, 802, 305], 'due-faccia': [574, 327, 811, 307], 'due-intrare': [573, 381, 797, 300], 'due-pdfa': [529, 461, 758, 397], 'due-pdfl': [519, 484, 723, 606], 'due-pdfst': [511, 468, 745, 513], 'due-testa': [562, 242, 717, 62]};
+  var ARMS_ORDER = ['spada-alta', 'spada-beccesa', 'spada-becpos', 'spada-cla', 'spada-cld', 'spada-cll', 'spada-cls', 'spada-cpdf', 'spada-faccia', 'spada-intrare', 'spada-pdfa', 'spada-pdfl', 'spada-pdfst', 'spada-testa', 'brocchiero-alta', 'brocchiero-beccesa', 'brocchiero-becpos', 'brocchiero-cla', 'brocchiero-cld', 'brocchiero-cll', 'brocchiero-cls', 'brocchiero-cpdf', 'brocchiero-faccia', 'brocchiero-intrare', 'brocchiero-pdfa', 'brocchiero-pdfl', 'brocchiero-pdfst', 'brocchiero-sopra', 'brocchiero-sotto', 'brocchiero-testa', 'pugnale-alta', 'pugnale-beccesa', 'pugnale-becpos', 'pugnale-cla', 'pugnale-cld', 'pugnale-cll', 'pugnale-cls', 'pugnale-cpdf', 'pugnale-faccia', 'pugnale-intrare', 'pugnale-pdfa', 'pugnale-pdfl', 'pugnale-pdfst', 'pugnale-testa', 'targa-alta', 'targa-beccesa', 'targa-becpos', 'targa-cla', 'targa-cld', 'targa-cll', 'targa-cls', 'targa-cpdf', 'targa-faccia', 'targa-intrare', 'targa-pdfa', 'targa-pdfl', 'targa-pdfst', 'targa-sopra', 'targa-sotto', 'targa-testa', 'rotella-alta', 'rotella-beccesa', 'rotella-becpos', 'rotella-cla', 'rotella-cld', 'rotella-cll', 'rotella-cls', 'rotella-cpdf', 'rotella-faccia', 'rotella-intrare', 'rotella-pdfa', 'rotella-pdfl', 'rotella-pdfst', 'rotella-testa', 'cappa-alta', 'cappa-beccesa', 'cappa-becpos', 'cappa-cla', 'cappa-cld', 'cappa-cll', 'cappa-cls', 'cappa-cpdf', 'cappa-faccia', 'cappa-intrare', 'cappa-pdfa', 'cappa-pdfl', 'cappa-pdfst', 'cappa-testa', 'due-alta', 'due-beccesa', 'due-becpos', 'due-cla', 'due-cld', 'due-cll', 'due-cls', 'due-cpdf', 'due-faccia', 'due-fianco', 'due-intrare', 'due-pdfa', 'due-pdfl', 'due-pdfst', 'due-testa'];
+  var ARMS_BLADES = {'spada-alta': [252, 175, 185, -53], 'spada-beccesa': [593, 225, 794, 352], 'spada-becpos': [568, 208, 777, 323], 'spada-cla': [385, 412, 599, 309], 'spada-cld': [261, 482, 204, 713], 'spada-cll': [515, 522, 784, 654], 'spada-cls': [555, 452, 786, 394], 'spada-cpdf': [596, 439, 823, 369], 'spada-faccia': [611, 273, 847, 251], 'spada-intrare': [663, 273, 900, 249], 'spada-pdfa': [551, 409, 746, 273], 'spada-pdfl': [281, 471, 400, 677], 'spada-pdfst': [552, 490, 781, 427], 'spada-testa': [607, 285, 777, 120], 'brocchiero-alta': [345, 188, 131, 85], 'brocchiero-beccesa': [600, 261, 725, 463], 'brocchiero-becpos': [575, 219, 776, 346], 'brocchiero-cla': [539, 437, 749, 326], 'brocchiero-cld': [294, 472, 213, 696], 'brocchiero-cll': [307, 478, 377, 705], 'brocchiero-cls': [553, 461, 783, 400], 'brocchiero-cpdf': [609, 448, 835, 375], 'brocchiero-faccia': [589, 367, 825, 345], 'brocchiero-intrare': [595, 423, 820, 347], 'brocchiero-pdfa': [537, 449, 763, 374], 'brocchiero-pdfl': [299, 478, 424, 681], 'brocchiero-pdfst': [589, 431, 819, 370], 'brocchiero-sopra': [408, 292, 177, 232], 'brocchiero-sotto': [503, 416, 275, 349], 'brocchiero-testa': [310, 192, 512, 68], 'pugnale-alta': [328, 208, 251, -18], 'pugnale-beccesa': [581, 228, 706, 432], 'pugnale-becpos': [566, 214, 769, 337], 'pugnale-cla': [542, 481, 779, 463], 'pugnale-cld': [322, 441, 149, 605], 'pugnale-cll': [294, 455, 368, 681], 'pugnale-cls': [542, 453, 778, 419], 'pugnale-cpdf': [527, 464, 760, 513], 'pugnale-faccia': [600, 297, 838, 290], 'pugnale-intrare': [592, 335, 831, 332], 'pugnale-pdfa': [430, 401, 631, 273], 'pugnale-pdfl': [531, 464, 668, 659], 'pugnale-pdfst': [529, 458, 766, 437], 'pugnale-testa': [555, 304, 705, 120], 'targa-alta': [334, 172, 253, -52], 'targa-beccesa': [577, 232, 703, 434], 'targa-becpos': [558, 213, 761, 339], 'targa-cla': [525, 453, 743, 357], 'targa-cld': [239, 424, 37, 550], 'targa-cll': [296, 456, 369, 683], 'targa-cls': [544, 442, 770, 367], 'targa-cpdf': [287, 434, 468, 589], 'targa-faccia': [589, 319, 827, 313], 'targa-intrare': [537, 432, 754, 335], 'targa-pdfa': [406, 446, 614, 329], 'targa-pdfl': [330, 491, 464, 688], 'targa-pdfst': [536, 427, 774, 426], 'targa-sopra': [411, 293, 180, 232], 'targa-sotto': [502, 407, 270, 354], 'targa-testa': [522, 318, 683, 142], 'rotella-alta': [245, 175, 177, -53], 'rotella-beccesa': [589, 260, 713, 464], 'rotella-becpos': [570, 219, 771, 346], 'rotella-cla': [520, 447, 729, 333], 'rotella-cld': [283, 473, 202, 697], 'rotella-cll': [303, 477, 374, 705], 'rotella-cls': [545, 452, 774, 386], 'rotella-cpdf': [281, 469, 481, 600], 'rotella-faccia': [611, 315, 848, 290], 'rotella-intrare': [542, 459, 767, 380], 'rotella-pdfa': [555, 459, 778, 375], 'rotella-pdfl': [286, 481, 416, 681], 'rotella-pdfst': [508, 461, 736, 393], 'rotella-testa': [296, 195, 510, 92], 'cappa-alta': [233, 175, 166, -53], 'cappa-beccesa': [575, 261, 702, 463], 'cappa-becpos': [561, 220, 762, 346], 'cappa-cla': [508, 414, 718, 302], 'cappa-cld': [280, 488, 210, 716], 'cappa-cll': [305, 475, 373, 704], 'cappa-cls': [412, 462, 646, 418], 'cappa-cpdf': [356, 489, 578, 575], 'cappa-faccia': [582, 310, 819, 298], 'cappa-intrare': [589, 392, 785, 256], 'cappa-pdfa': [505, 407, 704, 275], 'cappa-pdfl': [288, 491, 398, 703], 'cappa-pdfst': [512, 447, 746, 405], 'cappa-testa': [314, 184, 505, 43], 'due-alta': [256, 197, 186, -31], 'due-beccesa': [592, 261, 721, 462], 'due-becpos': [575, 220, 777, 346], 'due-cla': [518, 409, 620, 194], 'due-cld': [280, 469, 183, 686], 'due-cll': [306, 477, 374, 705], 'due-cls': [522, 431, 740, 337], 'due-cpdf': [306, 477, 492, 625], 'due-faccia': [574, 327, 811, 307], 'due-fianco': [312, 457, 549, 482], 'due-intrare': [573, 381, 797, 300], 'due-pdfa': [529, 461, 758, 397], 'due-pdfl': [519, 484, 723, 606], 'due-pdfst': [511, 468, 745, 513], 'due-testa': [562, 242, 717, 62]};
   var POINT = ['pdfl', 'cpdfl', 'cpdf', 'pdfst', 'fianco', 'pdfa', 'cls', 'cpdfa', 'beccesa', 'cla', 'becpos', 'faccia', 'croce', 'gin', 'megiaspada', 'intrare'];
   var AWAY = ['piede', 'cld', 'cll', 'testa'];   // guardia di piede is in the long game (Paul, 2026-12-06, of the map's empty piece)
   var RING = POINT.concat(AWAY.slice().reverse());  // up in front, over the head, down behind, and round
@@ -560,6 +563,8 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     var cut = key ? key.indexOf('-') : -1;
     return cut > 0 && ARMS.indexOf(key.slice(0, cut)) > 0 ? key.slice(cut + 1) : key;
   }
+  var TITLES = { cpdf: 'cinghiara porta di ferro' };     // books 1 and 2 have one cinghiara
+  function title(key) { return base(key) !== key && TITLES[base(key)] || NAMES[base(key)]; }
   function lean(b) { return Math.atan2(b[3] - b[1], b[2] - b[0]); }
   var ALIAS = {};
   ARMS.forEach(function (arm) {
@@ -841,7 +846,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     setTimeout(function () { s.name.textContent = caption(s); s.name.classList.remove('off'); }, 300);
   }
   function caption(s) {                  // under each man: his guard, or what he is doing in his assalto, or how the bout ended
-    if (!over && s.life) return (s.doing || NAMES[base(s.at)]) + (aim && s === sides[held] ? ' → ' + NAMES[base(aim)] : '');
+    if (!over && s.life) return (s.doing || title(s.at)) + (aim && s === sides[held] ? ' → ' + title(aim) : '');
     if (over && called && s === sides[held] && called !== DOUBLE) return s.life && sides.length > 2 ? 'You beat two!' : called;      // the visitor's man: see THE END
     return s.life ? 'wins the bout' : 'is beaten';
   }
@@ -866,7 +871,7 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
   }
   function label(i) {
     var s = sides[i];
-    s.button.setAttribute('aria-label', s.who + ', with ' + ARM_WORDS[s.arm] + ', in ' + NAMES[base(s.at)] + '. ' + (held === i ?
+    s.button.setAttribute('aria-label', s.who + ', with ' + ARM_WORDS[s.arm] + ', in ' + title(s.at) + '. ' + (held === i ?
       'He is yours, with ' + s.life + ' of ' + s.full + ' hit points: ' + 'the mouse or up and down choose a guard, a click or the Enter key cuts to it, E thrusts, the space bar changes his weapon, left and right walk him. Escape lets him go.' : 'Press to take him over, then move him with the arrow keys or W, A, S, D.'));
   }
 
@@ -1836,42 +1841,29 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
              ['cll', 'fianco', 'becpos', 'cpdf', 'gin'],
              ['piede', 'cpdfl', 'pdfl', 'beccesa', 'pdfst']];
   var PAUSE = 60, BODY = 0.17, COL = 0.13;
-  // CHART: the map in each other weapon (Paul, 2026-12-14: "for the buckler, the map of mouse moves doesn't seem to
-  // correspond to where I expect things to be"). Borrowing the spadone's guard for each piece (pic) put the buckler's
-  // point two or three pieces from the pointer in half the map. So each weapon lays out its own guards: the ones
-  // whose point is behind his body go in the first column, the rest by where their point is, in order from the
-  // highest to the lowest and from the nearest to the farthest, spread over the other four. Each piece has the guard
-  // nearest it, and a guard that no piece has then takes the nearest piece whose guard is on another piece too.
-  // The spadone keeps MAP as it is.
+  // CHART: the map in each other weapon. Paul, 2026-12-14: "these other weapons are in books 1 and 2 ... You need to
+  // first map out the names of the guards in the map before you make pictures for them"; and 2026-12-15, of this
+  // layout: "let's go for that for now and see how it feels when we play". Marozzo makes no difference in the guards
+  // for the weapons (book 2, chapter 137), so there is one layout, by name: the rows the height of the sword, the
+  // first column behind his body, the last column the thrust of its row (see STOCCATA). A guard on two or three
+  // pieces is one piece across them (spread). The first column's middle two are guardia di sopra and di sotto il
+  // braccio with the buckler and the targa, guardia di fianco with two swords (Paul: "yes"), and coda longa e
+  // distesa down from there otherwise. A guard a weapon has no picture of borrows the nearest (pic).
+  var LAYOUT = [['alta', 'alta', 'testa', 'beccesa', 'faccia'],
+                ['', 'becpos', 'becpos', 'cla', 'intrare'],
+                ['', 'pdfa', 'pdfa', 'pdfst', 'cls'],
+                ['cld', 'cll', 'pdfl', 'cpdf', 'cpdf']];
+  var BESIDE = { brocchiero: ['sopra', 'sotto'], targa: ['sopra', 'sotto'], due: ['fianco', 'cld'] };
   var CHART = {};
   ARMS.forEach(function (arm) {
     CHART[arm] = {};
     if (arm === 'spadone') { ORDER.forEach(function (key) { CHART[arm][key] = key; }); return; }
-    var own = ARMS_ORDER.filter(function (key) { return key.indexOf(arm + '-') === 0; });
-    var line = BODY * WIDE + BEHIND;     // his body, across the picture
-    var away = own.filter(function (k) { return BLADES[k][2] < line; }), on = own.filter(function (k) { return BLADES[k][2] >= line; });
-    function rank(keys, n, k) {          // 0 to 1: where k's point comes among keys, along x (2) or y (3)
-      var v = keys.map(function (g) { return BLADES[g][n]; }).sort(function (a, b) { return a - b; });
-      return keys.length < 2 ? 0.5 : v.indexOf(BLADES[k][n]) / (keys.length - 1);
-    }
-    function far(k, r, c) {              // how far a guard's point is from a piece, in pieces
-      var back = away.indexOf(k) >= 0, row = rank(back ? away : on, 3, k) * 3.6 + 0.2, col = back ? 0.5 : 1.2 + rank(on, 2, k) * 3.6;
-      return (row - r - 0.5) * (row - r - 0.5) + (col - c - 0.5) * (col - c - 0.5);
-    }
-    function nearest(keys, r, c) { return keys.reduce(function (x, y) { return far(y, r, c) < far(x, r, c) ? y : x; }); }
-    function count(k) { return Object.keys(CHART[arm]).filter(function (key) { return CHART[arm][key] === k; }).length; }
+    var beside = BESIDE[arm] || ['cld', 'cld'];
     MAP.forEach(function (row, r) {
-      row.forEach(function (key, c) { CHART[arm][key] = nearest(c && on.length || !away.length ? on : away, r, c); });
-    });
-    own.filter(function (k) { return !count(k); }).forEach(function (k) {
-      var best = null;
-      MAP.forEach(function (row, r) {
-        row.forEach(function (key, c) {
-          if (!c !== (away.indexOf(k) >= 0) || count(CHART[arm][key]) < 2) return;
-          if (!best || far(k, r, c) < far(k, best[0], best[1])) best = [r, c, key];
-        });
+      row.forEach(function (key, c) {
+        var g = arm + '-' + (LAYOUT[r][c] || beside[r - 1]);
+        CHART[arm][key] = BLADES[g] ? g : pic({ arm: arm }, key);
       });
-      if (best) CHART[arm][best[2]] = k;
     });
   });
   function square(s, key) { return CHART[s.arm || 'spadone'][key] || pic(s, key); }     // the guard a piece of the map has, in his weapon
@@ -1906,7 +1898,20 @@ The cross of a sword keeps a blade off the hands when the blade comes at them al
     Object.keys(cells).forEach(function (key) {
       var p = square(s, key);
       cells[key].drawn.src = 'guard-' + p + '.png';
-      cells[key].lastChild.textContent = NAMES[base(p)];
+      cells[key].lastChild.textContent = title(p);
+    });
+    spread(s);
+  }
+  function spread(s) {                   // a guard on more than one piece of the map is one piece across them
+    MAP.forEach(function (row, r) {
+      row.forEach(function (key, c) {
+        var p = square(s, key), cell = cells[key], across = 1, down = 1;
+        while (c + across < row.length && square(s, row[c + across]) === p) across++;
+        while (r + down < MAP.length && square(s, MAP[r + down][c]) === p) down++;
+        cell.style.display = c && square(s, row[c - 1]) === p || r && square(s, MAP[r - 1][c]) === p ? 'none' : '';
+        cell.style.gridArea = (r + 2) + ' / ' + (c + 1) + ' / span ' + down + ' / span ' + across;
+        cell.drawn.style.width = 100 / across + '%';
+      });
     });
   }
   var thrusting = false;
